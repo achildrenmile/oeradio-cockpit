@@ -44,7 +44,10 @@ void branding_splash(lv_obj_t *screen)
 {
     lv_obj_t *image = lv_image_create(screen);
     lv_image_set_src(image, &brand_splash);
-    lv_obj_align(image, LV_ALIGN_CENTER, 0, 0);  // its background is the screen colour
+    // Positions refer to a 320x240 area in the middle of the screen; the image background
+    // is the screen colour.
+    lv_obj_set_pos(image, (BOARD_LCD_WIDTH - 320) / 2 + BRAND_SPLASH_X,
+                   (BOARD_LCD_HEIGHT - 240) / 2 + BRAND_SPLASH_Y);
 }
 
 #endif

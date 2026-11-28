@@ -56,6 +56,8 @@ sieben Seiten.
 
 ## Netz
 
+- **Verschlüsselung:** offene Netze und Netze mit Passwort (WPA2/WPA3). Netze mit Benutzername und Passwort
+  (WPA-Enterprise, z. B. Firma oder Uni) gehen nicht, das spart Flash.
 - **WLAN:** bis zu 5 Netze. Gewählt wird nach Signalstärke und Reihenfolge der Liste (ein Platz weiter
   oben zählt wie 10 dB). Gewechselt wird erst bei Verbindungsverlust. Versteckte SSIDs werden nicht
   unterstützt. Ein Netz mit Passwort wird nie unverschlüsselt verbunden.

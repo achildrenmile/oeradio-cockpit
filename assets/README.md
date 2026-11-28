@@ -34,6 +34,9 @@ Größen 12, 16, 24 und 48 px mit ASCII, Latin-1 (Umlaute, ß, °) und typografi
 Andere Zeichen (z. B. Emoji in Mesh-Nachrichten) zeigt die Firmware als „?“. Die Liste steht in
 `tools/build_assets.py` und muss zu `calc_displayable()` passen.
 
+48 px ist die Uhr und enthält nur Leerzeichen, `-`, `:` und Ziffern (spart rund 80 KB Flash). Wer die
+Größe für anderen Text braucht, erweitert `CLOCK_GLYPHS`.
+
 ## Eigenes Branding
 
 Der Name „oeradio.at“ und das Logo sind Kennzeichen. Forks, die Geräte verteilen, bauen mit

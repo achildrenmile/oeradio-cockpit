@@ -7,6 +7,7 @@ Runs inside the container of assets/tools/Dockerfile, started by assets/build.sh
 import io
 import json
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -25,6 +26,11 @@ INTER = pathlib.Path("/opt/inter")
 # ASCII, Latin-1 (umlauts, sharp s, degree) and the punctuation that news and mesh texts use.
 GLYPHS = "0x20-0x7E,0xA0-0xFF,0x2013,0x2014,0x2018-0x201A,0x201C-0x201E,0x2022,0x2026,0x20AC"
 FONT_SIZES = {12: "Regular", 16: "Regular", 24: "SemiBold", 48: "SemiBold"}
+# 48 px only shows the clock ("12:34:56" or "--:--"), so it carries space, "-", digits and ":".
+CLOCK_GLYPHS = "0x20,0x2D,0x30-0x3A"
+# lv_font_conv derives these from the glyphs it includes. Keep the values of the full character
+# set, which the clock page is laid out for.
+CLOCK_METRICS = {"line_height": 60, "base_line": 11}
 
 # C name -> (Lucide icon, size)
 ICONS = {
@@ -127,7 +133,8 @@ def build_fonts() -> None:
         # Relative paths: lv_font_conv writes its command line into the output.
         subprocess.run(
             [
-                "lv_font_conv", "--font", f"Inter-{weight}.ttf", "--range", GLYPHS,
+                "lv_font_conv", "--font", f"Inter-{weight}.ttf",
+                "--range", CLOCK_GLYPHS if size == 48 else GLYPHS,
                 "--size", str(size), "--bpp", "4", "--format", "lvgl", "--no-compress",
                 "--lv-include", "lvgl.h", "--lv-font-name", f"ui_font_{size}",
                 # LVGL widgets draw symbols such as the check mark, which Inter lacks.
@@ -137,7 +144,13 @@ def build_fonts() -> None:
             cwd=work,
             check=True,
         )  # fmt: skip
-        shutil.copy(work / f"ui_font_{size}.c", FONTS / f"ui_font_{size}.c")
+        source = (work / f"ui_font_{size}.c").read_text()
+        if size == 48:
+            for field, value in CLOCK_METRICS.items():
+                source, count = re.subn(rf"(\.{field} = )\d+", rf"\g<1>{value}", source)
+                if count != 1:
+                    sys.exit(f"ui_font_48.c: {field} not found")
+        (FONTS / f"ui_font_{size}.c").write_text(source)
     shutil.copy(INTER / "LICENSE.txt", FONTS / "OFL-Inter.txt")
 
 
@@ -208,13 +221,17 @@ def scaled(picture: Image.Image, width: int = 0, height: int = 0) -> Image.Image
 
 def build_brand(colors: dict[str, str]) -> None:
     logo = Image.open(REPO / "assets/source/oeradio-logo.png").convert("RGBA")
-    splash = Image.new("RGBA", (320, 240), (*rgb(colors["bg"]), 255))
+    # Laid out on 320x240, but only the logo itself is stored: the rest is the screen colour.
     wide = scaled(logo, width=284)
-    splash.alpha_composite(wide, ((320 - wide.width) // 2, 40))
+    left, top, right, bottom = wide.getchannel("A").getbbox()
+    splash = Image.new("RGBA", (right - left, bottom - top), (*rgb(colors["bg"]), 255))
+    splash.alpha_composite(wide.crop((left, top, right, bottom)))
+    splash_x, splash_y = (320 - wide.width) // 2 + left, 40 + top
     # The radio of the logo, without the lettering.
     mark = logo.crop((0, 0, round(logo.width * 0.358), logo.height))
     mark = mark.crop(mark.getchannel("A").getbbox())
     lines = header("assets/source/oeradio-logo.png (CC BY 4.0, see LICENSE-ASSETS.md)")
+    lines += [f"#define BRAND_SPLASH_X {splash_x}", f"#define BRAND_SPLASH_Y {splash_y}", ""]
     lines += image("brand_splash", splash, "RGB565")
     lines += image("brand_mark", scaled(mark, height=20), "RGB565A8")
     (ASSETS / "brand_oeradio.h").write_text("\n".join(lines))

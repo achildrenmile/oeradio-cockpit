@@ -8,5 +8,11 @@
 #define LV_FONT_MONTSERRAT_14 1
 #define LV_USE_QRCODE 1
 #define LV_BUILD_EXAMPLES 0
+// Same as sdkconfig.defaults, so that a missing pixel format shows up here too.
+#define LV_DRAW_SW_SUPPORT_RGB888 0
+#define LV_DRAW_SW_SUPPORT_XRGB8888 0
+#define LV_DRAW_SW_SUPPORT_ARGB8888_PREMULTIPLIED 0
+#define LV_DRAW_SW_SUPPORT_L8 0
+#define LV_DRAW_SW_SUPPORT_AL88 0
 
 #endif
