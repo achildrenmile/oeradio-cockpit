@@ -1,4 +1,4 @@
-// Hardware abstraction for the LilyGO T-Deck v1.
+// Hardware abstraction for the LilyGO T-Deck v1 (esp32s3) and the ESP32 TouchDown (esp32).
 #pragma once
 
 #include <stdbool.h>
@@ -6,12 +6,21 @@
 
 #include "esp_err.h"
 #include "lvgl.h"
+#include "sdkconfig.h"
+
+#ifdef CONFIG_IDF_TARGET_ESP32
+#define BOARD_LCD_WIDTH 480
+#define BOARD_LCD_HEIGHT 320
+#else
+#define BOARD_LCD_WIDTH 320
+#define BOARD_LCD_HEIGHT 240
+#endif
 
 typedef struct {
     lv_display_t *display;
     lv_indev_t *touch;     // NULL if the controller did not answer
-    lv_indev_t *keypad;    // NULL if the keyboard did not answer
-    lv_indev_t *encoder;   // trackball
+    lv_indev_t *keypad;    // NULL without a keyboard: the UI shows one on screen
+    lv_indev_t *encoder;   // trackball, NULL if there is none
 } board_t;
 
 typedef struct {

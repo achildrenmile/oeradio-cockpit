@@ -29,6 +29,20 @@ static lv_obj_t *s_focus[MAX_FOCUS];
 static int s_focus_count;
 static settings_t s_settings;
 static int64_t s_minute;
+static int s_built;  // the one tab that exists with UI_LOW_MEMORY, else -1
+
+void *tabs_buffer(size_t size)
+{
+    if (!UI_LOW_MEMORY) {
+        return lv_malloc(size);
+    }
+    static void *shared;
+    LV_ASSERT(size <= sizeof(topic_data_t));
+    if (!shared) {
+        shared = lv_malloc(sizeof(topic_data_t));
+    }
+    return shared;
+}
 
 const settings_t *tabs_settings(void)
 {
@@ -56,12 +70,52 @@ static void focus_current(void)
     ui_set_title(s_tabs[tab]->name);
 }
 
+static void create_body(int index)
+{
+    tile_t *tile = &s_tiles[index];
+    tile->version = 0;
+    tile->body = lv_obj_create(tile->tile);
+    lv_obj_remove_style_all(tile->body);
+    lv_obj_set_width(tile->body, LV_PCT(100));
+    lv_obj_set_flex_grow(tile->body, 1);
+    lv_obj_remove_flag(tile->body, LV_OBJ_FLAG_SCROLLABLE);
+}
+
+static void mark_stale(int index, int64_t now);
+
+static void fill_tab(int index)
+{
+    const tab_t *tab = s_tabs[index];
+    tab->create(s_tiles[index].body);
+    s_tiles[index].version = tab->topic < TOPIC_COUNT ? store_version(tab->topic) : 0;
+    if (tab->refresh) {
+        tab->refresh(true);
+    }
+    mark_stale(index, tabs_now());
+}
+
+// With little memory: replace the previous tab by the one that is about to be shown.
+static void show_tab(int index)
+{
+    if (!UI_LOW_MEMORY || s_built == index) {
+        return;
+    }
+    if (s_built >= 0) {
+        lv_obj_delete_async(s_tiles[s_built].body);  // may be the sender of the event
+        create_body(s_built);
+        s_focus_count = 0;
+    }
+    s_built = index;
+    fill_tab(index);
+}
+
 static void go_to(int tab, lv_anim_enable_t animate)
 {
     if (tab < 0 || tab >= TAB_COUNT) {
         return;
     }
     ui_set_tab((tab_id_t)tab);
+    show_tab(tab);
     lv_tileview_set_tile_by_index(s_tileview, tab, 0, animate);
     focus_current();
 }
@@ -72,6 +126,7 @@ static void swiped(lv_event_t *event)
     for (int i = 0; i < TAB_COUNT; i++) {
         if (s_tiles[i].tile == tile && i != (int)ui_tab()) {
             ui_set_tab((tab_id_t)i);
+            show_tab(i);
             focus_current();
         }
     }
@@ -161,6 +216,9 @@ static void refresh(lv_timer_t *timer)
     s_minute = now / 60;
 
     for (int i = 0; i < TAB_COUNT; i++) {
+        if (UI_LOW_MEMORY && i != s_built) {
+            continue;
+        }
         const tab_t *tab = s_tabs[i];
         const uint32_t version = tab->topic < TOPIC_COUNT ? store_version(tab->topic) : 0;
         const bool data = version != s_tiles[i].version;
@@ -180,6 +238,7 @@ void page_main_create(lv_obj_t *content)
     settings_store_get(&s_settings);
     s_focus_count = 0;
     s_minute = -1;
+    s_built = -1;
 
     s_sink = lv_obj_create(content);
     lv_obj_remove_style_all(s_sink);
@@ -209,12 +268,10 @@ void page_main_create(lv_obj_t *content)
         lv_obj_set_style_text_align(tile->stale, LV_TEXT_ALIGN_CENTER, 0);
         lv_obj_add_flag(tile->stale, LV_OBJ_FLAG_HIDDEN);
 
-        tile->body = lv_obj_create(tile->tile);
-        lv_obj_remove_style_all(tile->body);
-        lv_obj_set_width(tile->body, LV_PCT(100));
-        lv_obj_set_flex_grow(tile->body, 1);
-        lv_obj_remove_flag(tile->body, LV_OBJ_FLAG_SCROLLABLE);
-        s_tabs[i]->create(tile->body);
+        create_body(i);
+        if (!UI_LOW_MEMORY) {
+            s_tabs[i]->create(tile->body);
+        }
     }
     lv_obj_update_layout(s_tileview);
     go_to(ui_tab(), LV_ANIM_OFF);

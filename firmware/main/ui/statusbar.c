@@ -12,6 +12,11 @@
 #include "ui.h"
 
 #define TEXT_Y 4
+#define NAME_WIDTH (UI_WIDE ? 86 : 0)  // "oeradio.at" next to the mark
+#define CALL_X (32 + NAME_WIDTH)
+#define TITLE_X (UI_WIDE ? 190 : 93)
+#define TITLE_WIDTH (UI_WIDE ? 150 : 101)
+#define RIGHT(x) (UI_WIDTH - 320 + (x))  // positions relative to the right edge
 
 static lv_obj_t *s_call, *s_page_icon, *s_title, *s_wifi, *s_mqtt, *s_retry, *s_time, *s_battery;
 static lv_obj_t *s_segment[TAB_COUNT];
@@ -40,7 +45,9 @@ static void show_title(const char *text, lv_color_t color)
 // The middle shows the page name, unless there is something to report.
 static void refresh_title(const net_status_t *status)
 {
-    if (store_update_recommended()) {
+    if (status->wifi_rejected) {
+        show_title(STR_BAR_WIFI_REJECTED, UI_COLOR_POOR);
+    } else if (store_update_recommended()) {
         show_title(STR_BAR_UPDATE, UI_COLOR_FAIR);
     } else if (status->mqtt_connected && store_server_offline()) {
         show_title(STR_BAR_SERVER_OFFLINE, UI_COLOR_FAIR);
@@ -53,6 +60,7 @@ static void refresh_title(const net_status_t *status)
 static void refresh_position(void)
 {
     for (int i = 0; i < TAB_COUNT; i++) {
+        lv_obj_set_flag(s_segment[i], LV_OBJ_FLAG_HIDDEN, ui_page() != PAGE_MAIN);
         lv_obj_set_style_bg_color(s_segment[i],
                                   i == (int)ui_tab() ? UI_COLOR_ACCENT : UI_COLOR_SURFACE_HI, 0);
     }
@@ -143,17 +151,23 @@ void statusbar_create(void)
     lv_obj_set_style_text_color(bar, UI_COLOR_TEXT, 0);
 
     lv_obj_align(branding_mark(bar), LV_ALIGN_LEFT_MID, 3, -1);
-    s_call = text(bar, 32, 62, LV_TEXT_ALIGN_LEFT);
+    const char *site = branding_name();
+    if (UI_WIDE && site[0]) {
+        lv_obj_t *name = text(bar, 32, NAME_WIDTH, LV_TEXT_ALIGN_LEFT);
+        lv_label_set_text(name, site);
+        set_color(name, UI_COLOR_ACCENT);
+    }
+    s_call = text(bar, site[0] ? CALL_X : 32, 62, LV_TEXT_ALIGN_LEFT);
     set_color(s_call, UI_COLOR_MUTED);
 
     lv_obj_t *middle = lv_obj_create(bar);
     lv_obj_remove_style_all(middle);
-    lv_obj_set_pos(middle, 90, 0);
-    lv_obj_set_size(middle, 102, UI_BAR_HEIGHT - 2);
+    lv_obj_set_pos(middle, TITLE_X, 0);
+    lv_obj_set_size(middle, TITLE_WIDTH, UI_BAR_HEIGHT - 2);
     lv_obj_set_flex_flow(middle, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(middle, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_column(middle, 4, 0);
+    lv_obj_set_style_pad_column(middle, 3, 0);
     s_page_icon = ui_icon(middle, s_page_icons[0], UI_COLOR_ACCENT);
     lv_image_set_scale(s_page_icon, LV_SCALE_NONE * 4 / 5);  // 20 px icon, 16 px bar text
     lv_obj_set_size(s_page_icon, 16, 16);
@@ -162,14 +176,14 @@ void statusbar_create(void)
     lv_label_set_text(s_title, s_page_name);
 
     s_wifi = ui_icon(bar, &icon_wifi_off, UI_COLOR_POOR);
-    lv_obj_set_pos(s_wifi, 194, 3);
+    lv_obj_set_pos(s_wifi, RIGHT(194), 3);
     s_mqtt = ui_icon(bar, &icon_cloud_off, UI_COLOR_POOR);
-    lv_obj_set_pos(s_mqtt, 213, 3);
-    s_retry = text(bar, 231, 22, LV_TEXT_ALIGN_LEFT);
+    lv_obj_set_pos(s_mqtt, RIGHT(213), 3);
+    s_retry = text(bar, RIGHT(231), 22, LV_TEXT_ALIGN_LEFT);
     set_color(s_retry, UI_COLOR_POOR);
-    s_time = text(bar, 258, 40, LV_TEXT_ALIGN_RIGHT);
+    s_time = text(bar, RIGHT(258), 40, LV_TEXT_ALIGN_RIGHT);
     s_battery = ui_icon(bar, &icon_battery_3, UI_COLOR_TEXT);
-    lv_obj_set_pos(s_battery, 300, 2);
+    lv_obj_set_pos(s_battery, RIGHT(300), 2);
 
     for (int i = 0; i < TAB_COUNT; i++) {
         s_segment[i] = lv_obj_create(bar);

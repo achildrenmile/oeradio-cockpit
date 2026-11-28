@@ -10,6 +10,7 @@
 #include "theme.h"
 
 #define SPLASH_MS 1500
+#define SPLASH_TOP ((BOARD_LCD_HEIGHT - 240) / 2)  // laid out for 240 px
 
 static void (*const s_pages[PAGE_COUNT])(lv_obj_t *) = {
     [PAGE_MAIN] = page_main_create,
@@ -32,6 +33,7 @@ static lv_group_t *s_group;
 static lv_timer_t *s_page_timer;
 static lv_timer_t *s_splash_timer;
 static lv_obj_t *s_screen;
+static lv_obj_t *s_keyboard;  // on-screen, deleted with its screen
 static page_t s_page, s_first;
 static tab_id_t s_tab;
 static bool s_wizard;
@@ -56,8 +58,12 @@ static void show_now(void *argument)
         s_page_timer = NULL;
     }
     lv_group_remove_all_objs(s_group);
+    s_keyboard = NULL;
 
     lv_obj_t *old = s_screen;
+    if (UI_LOW_MEMORY && old) {
+        lv_obj_clean(old);  // never hold the widgets of two pages at once
+    }
     s_screen = lv_obj_create(NULL);
     lv_obj_remove_flag(s_screen, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_style_bg_color(s_screen, UI_COLOR_BG, 0);
@@ -115,17 +121,18 @@ static void splash_create(void)
     branding_splash(s_screen);
 
     lv_obj_t *product = lv_label_create(s_screen);
-    lv_label_set_text(product, STR_SPLASH_PRODUCT);
+    lv_label_set_text_fmt(product, "%s%s%s", branding_name(), branding_name()[0] ? " " : "",
+                          STR_SPLASH_PRODUCT);
     lv_obj_set_style_text_font(product, UI_FONT_LARGE, 0);
     lv_obj_set_style_text_color(product, UI_COLOR_ACCENT, 0);
-    lv_obj_align(product, LV_ALIGN_TOP_MID, 0, 140);
+    lv_obj_align(product, LV_ALIGN_TOP_MID, 0, SPLASH_TOP + 140);
     lv_obj_t *greeting = lv_label_create(s_screen);
     if (settings.callsign[0]) {
         lv_label_set_text_fmt(greeting, STR_SPLASH_73_FMT, settings.callsign);
     } else {
         lv_label_set_text(greeting, STR_SPLASH_73);
     }
-    lv_obj_align(greeting, LV_ALIGN_TOP_MID, 0, 180);
+    lv_obj_align(greeting, LV_ALIGN_TOP_MID, 0, SPLASH_TOP + 180);
     lv_obj_t *version = lv_label_create(s_screen);
     lv_label_set_text(version, esp_app_get_description()->version);
     lv_obj_set_style_text_font(version, UI_FONT_SMALL, 0);
@@ -224,6 +231,33 @@ static void keep_navigating(lv_event_t *event)
     }
 }
 
+// For boards without keys: a keyboard at the bottom while a field is being edited.
+#define KEYBOARD_HEIGHT (BOARD_LCD_HEIGHT / 2)
+
+static void hide_keyboard(lv_event_t *event)
+{
+    lv_obj_t *keyboard = lv_event_get_target_obj(event);
+    lv_obj_set_style_pad_bottom(lv_obj_get_parent(lv_keyboard_get_textarea(keyboard)), 8, 0);
+    lv_obj_delete_async(keyboard);
+    s_keyboard = NULL;
+}
+
+static void show_keyboard(lv_event_t *event)
+{
+    lv_obj_t *input = lv_event_get_target_obj(event);
+    if (!s_keyboard) {
+        s_keyboard = lv_keyboard_create(lv_screen_active());
+        lv_obj_set_size(s_keyboard, UI_WIDTH, KEYBOARD_HEIGHT);
+        lv_obj_add_event_cb(s_keyboard, hide_keyboard, LV_EVENT_READY, NULL);
+        lv_obj_add_event_cb(s_keyboard, hide_keyboard, LV_EVENT_CANCEL, NULL);
+    }
+    lv_keyboard_set_textarea(s_keyboard, input);
+    // Room to scroll the field above the keyboard.
+    lv_obj_set_style_pad_bottom(lv_obj_get_parent(input), KEYBOARD_HEIGHT, 0);
+    lv_obj_update_layout(lv_obj_get_parent(input));
+    lv_obj_scroll_to_view(input, LV_ANIM_OFF);
+}
+
 lv_obj_t *ui_input(lv_obj_t *parent, const char *caption, const char *value, uint32_t max_length,
                    lv_event_cb_t ready)
 {
@@ -236,6 +270,9 @@ lv_obj_t *ui_input(lv_obj_t *parent, const char *caption, const char *value, uin
     lv_textarea_set_text(input, value);
     lv_obj_set_width(input, LV_PCT(100));
     lv_obj_add_event_cb(input, keep_navigating, LV_EVENT_FOCUSED, NULL);
+    if (!s_board->keypad) {
+        lv_obj_add_event_cb(input, show_keyboard, LV_EVENT_CLICKED, NULL);
+    }
     if (ready) {
         lv_obj_add_event_cb(input, ready, LV_EVENT_READY, NULL);
     }

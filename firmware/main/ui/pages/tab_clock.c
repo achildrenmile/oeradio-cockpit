@@ -11,6 +11,7 @@
 #include "tabs.h"
 #include "theme.h"
 #include "ui.h"
+#include "worldview.h"
 
 #define TWILIGHT_COS (-0.1045f)  // civil twilight, sun 6 degrees below the horizon
 
@@ -124,7 +125,9 @@ static void refresh(bool data)
     if (now / 60 != s_map_minute) {
         s_map_minute = now / 60;
         show_sun(&utc);
-        if (s_pixels) {
+        if (UI_WIDE) {
+            worldview_update(s_map, now, s_located, s_lat, s_lon);
+        } else if (s_pixels) {
             draw_map(now, true);
         }
     }
@@ -140,7 +143,7 @@ static lv_obj_t *text(lv_obj_t *parent, int x, int y, lv_color_t color)
     return label;
 }
 
-// 56 px of text above the 160 px map.
+// 56 px of text above the map (160 px, 240 px on the wide display).
 static void create(lv_obj_t *body)
 {
     s_utc = lv_label_create(body);
@@ -154,17 +157,23 @@ static void create(lv_obj_t *body)
     lv_label_set_text(s_locator, tabs_settings()->locator);
 
     lv_obj_t *sunrise = ui_icon(body, &icon_sunrise, UI_COLOR_SUN);
-    lv_obj_set_pos(sunrise, 254, 2);
-    s_rise = text(body, 274, 4, UI_COLOR_TEXT);
+    lv_obj_set_pos(sunrise, UI_WIDTH - 66, 2);
+    s_rise = text(body, UI_WIDTH - 46, 4, UI_COLOR_TEXT);
     lv_obj_t *sunset = ui_icon(body, &icon_sunset, UI_COLOR_FAIR);
-    lv_obj_set_pos(sunset, 254, 19);
-    s_set = text(body, 274, 21, UI_COLOR_TEXT);
+    lv_obj_set_pos(sunset, UI_WIDTH - 66, 19);
+    s_set = text(body, UI_WIDTH - 46, 21, UI_COLOR_TEXT);
 
     s_local = text(body, 8, 42, UI_COLOR_TEXT);
     s_date = text(body, 90, 42, UI_COLOR_MUTED);
 
     s_located = calc_locator(tabs_settings()->locator, &s_lat, &s_lon);
     s_map_minute = -1;
+    if (UI_WIDE) {
+        s_map = worldview_create(body);
+        lv_obj_set_pos(s_map, 0, 56);
+        worldview_update(s_map, 0, s_located, s_lat, s_lon);
+        return;
+    }
     if (!s_pixels) {
         s_pixels = lv_malloc(WORLDMAP_WIDTH * WORLDMAP_HEIGHT * sizeof(*s_pixels));
     }
@@ -172,7 +181,7 @@ static void create(lv_obj_t *body)
         s_map = lv_canvas_create(body);
         lv_canvas_set_buffer(s_map, s_pixels, WORLDMAP_WIDTH, WORLDMAP_HEIGHT,
                              LV_COLOR_FORMAT_RGB565);
-        lv_obj_align(s_map, LV_ALIGN_BOTTOM_MID, 0, 0);
+        lv_obj_align(s_map, LV_ALIGN_TOP_MID, 0, 56);
         draw_map(0, false);
     }
 }

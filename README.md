@@ -1,6 +1,6 @@
 # oeradio-cockpit
 
-**Ham-Radio-Cockpit für den LilyGO T-Deck – gebrandet für [oeradio.at](https://oeradio.at).**
+**Ham-Radio-Cockpit für den LilyGO T-Deck und den ESP32 TouchDown – gebrandet für [oeradio.at](https://oeradio.at).**
 
 Ein kleines Shack-Display, das neben dem Funkgerät steht und auf einen Blick zeigt, was los ist:
 Bandzustand, POTA-Spots, DX-Cluster, MeshCore-Aktivität in Kärnten, oeradio.at-News und
@@ -20,7 +20,7 @@ Build-Prompts unter [`prompts/`](prompts/).
 
 | Verzeichnis | Inhalt |
 |---|---|
-| `firmware/` | ESP-IDF-Firmware für den T-Deck v1 (LVGL 9, esp-mqtt über WSS) |
+| `firmware/` | ESP-IDF-Firmware für T-Deck v1 und ESP32 TouchDown (LVGL 9, esp-mqtt über WSS) |
 | `aggregator/` | Python-Dienst: holt Datenquellen, publiziert JSON nach MQTT |
 | `schemas/` | Topic- und Nachrichten-Vertrag (JSON Schema, versioniert) |
 | `deploy/` | Kustomize-Basis: Mosquitto, Aggregator, cloudflared (Referenz für GitOps) |
@@ -41,7 +41,12 @@ Build-Prompts unter [`prompts/`](prompts/).
 ## Hardware
 
 - LilyGO **T-Deck v1** (ESP32-S3, 16 MB Flash, 8 MB PSRAM, 2,8" 320×240 Touch, Tastatur, Trackball)
+- Alternativ **ESP32 TouchDown** (ESP32, 4 MB Flash, 3,5" 480×320 Touch)
 - Nur WLAN, kein LoRa erforderlich
+
+**Teststand:** Auf echter Hardware wird derzeit **nur der ESP32 TouchDown** getestet. Der T-Deck und
+andere Hardware sind **noch offen**: Der Build läuft in der CI, aber ob alles am Gerät funktioniert,
+muss selbst getestet werden. Rückmeldungen sind willkommen.
 
 ## Mitmachen
 

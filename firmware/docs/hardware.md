@@ -38,3 +38,43 @@ Quelle: [Xinyuan-LilyGO/T-Deck](https://github.com/Xinyuan-LilyGO/T-Deck), Commi
 ## Boot-Modus
 
 Trackball-Mitte gedrückt halten und dann USB anstecken (README des LilyGO-Repos, „Quick start“).
+
+# Hardware: ESP32 TouchDown
+
+Zweites unterstütztes Board ([ADR 0007](../../docs/adr/0007-esp32-touchdown-second-board.md)).
+Quelle: [DustinWatts/esp32-touchdown](https://github.com/DustinWatts/esp32-touchdown), Commit
+[`a7ba56c`](https://github.com/DustinWatts/esp32-touchdown/tree/a7ba56cf3607a8628417bc593e9599291c3b2fdd)
+(a7ba56cf3607a8628417bc593e9599291c3b2fdd), gelesen am 2026-11-28.
+
+Der TouchDown ist das einzige auf echter Hardware getestete Board. Bestätigt: Bild, Bedienung per Touch,
+WLAN, Speicher im Leerlauf. Noch offen: Akkuanzeige, Piezo, SD-Karte (beide ungenutzt) und Langzeitbetrieb.
+
+ESP32-WROOM-32D (ESP32-D0WD), 4 MB Flash, **kein PSRAM**, USB über CP2102.
+
+## Pins
+
+| Funktion | GPIO | Quelle |
+|---|---|---|
+| I²C SDA / SCL (Touch) | 21 / 22 | README |
+| Touch INT | 27 | README, Schaltplan |
+| SPI MOSI / MISO / SCK | 23 / 19 / 18 | `Examples/TFT_eSPI Setup Example/User_Setup.h` |
+| Display CS / DC / Reset | 15 / 2 / 4 | README |
+| Display-Backlight (über Lötbrücke) | 32 | README |
+| SD-Karte CS (bei Nichtnutzung HIGH) | 25 | README |
+| Piezo | 26 | README |
+| Akku-ADC (Spannungsteiler 1:1) | 35 | README |
+
+## Bausteine
+
+- **Display:** ILI9488, 320×480, quer genutzt (480×320, entspricht TFT_eSPI Rotation 1). Über SPI nur
+  18-Bit-Farbe, die Umrechnung macht `atanisoft/esp_lcd_ili9488`. Dessen `mirror`-Funktion setzt das
+  MX-Bit bei `false`, deshalb steht `mirror_x` auf `true`.
+- **SPI-Takt:** 40 MHz. Das Beispiel des Herstellers nimmt 27 MHz; bei Bildfehlern zurückstellen.
+- **Touch:** FT6236 bzw. FT6206, Adresse 0x38 (`espressif/esp_lcd_touch_ft5x06`).
+- **Backlight:** PWM (LEDC).
+- **Akku:** ADC-Spannung × 2. Am USB-Kabel wird die Ladespannung gemessen.
+- Keine Tastatur, kein Trackball: Die Firmware blendet eine Bildschirmtastatur ein.
+
+## Flashen
+
+Über die USB-C-Buchse, ohne Tastenkombination (Auto-Reset des CP2102).

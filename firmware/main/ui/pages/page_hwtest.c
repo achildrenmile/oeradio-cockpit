@@ -23,11 +23,13 @@ static void refresh(lv_timer_t *timer)
         lv_label_set_text_fmt(s_key, STR_KEY_FMT, isprint((int)key) ? (char)key : '.',
                               (unsigned)key);
     }
-    board_trackball_counts_t counts;
-    board_trackball_counts(&counts);
-    lv_label_set_text_fmt(s_trackball, STR_TRACKBALL_FMT, (unsigned)counts.up,
-                          (unsigned)counts.down, (unsigned)counts.left, (unsigned)counts.right,
-                          (unsigned)counts.click);
+    if (board->encoder) {
+        board_trackball_counts_t counts;
+        board_trackball_counts(&counts);
+        lv_label_set_text_fmt(s_trackball, STR_TRACKBALL_FMT, (unsigned)counts.up,
+                              (unsigned)counts.down, (unsigned)counts.left,
+                              (unsigned)counts.right, (unsigned)counts.click);
+    }
     if (ticks++ % 20 == 0) {  // every two seconds
         const int millivolts = board_battery_mv();
         if (millivolts) {
@@ -64,8 +66,10 @@ void page_hwtest_create(lv_obj_t *content)
     const board_t *board = ui_board();
     s_touch = ui_label(content, board->touch ? STR_TOUCH_NONE : STR_TOUCH_MISSING);
     s_key = ui_label(content, board->keypad ? STR_KEY_NONE : STR_KEY_MISSING);
+    lv_obj_set_flag(s_key, LV_OBJ_FLAG_HIDDEN, !board->keypad);
     s_battery = ui_label(content, STR_BATTERY_NONE);
     s_trackball = ui_label(content, "");
+    lv_obj_set_flag(s_trackball, LV_OBJ_FLAG_HIDDEN, !board->encoder);
 
     lv_obj_t *input = ui_input(content, "", "", 64, NULL);
     lv_textarea_set_placeholder_text(input, STR_INPUT_HINT);
@@ -78,9 +82,11 @@ void page_hwtest_create(lv_obj_t *content)
     lv_obj_set_style_margin_all(slider, 8, 0);
     lv_obj_add_event_cb(slider, brightness_changed, LV_EVENT_VALUE_CHANGED, NULL);
 
-    ui_label(content, STR_KEY_LIGHT);
-    lv_obj_t *toggle = lv_switch_create(content);
-    lv_obj_add_event_cb(toggle, key_light_changed, LV_EVENT_VALUE_CHANGED, NULL);
+    if (board->keypad) {
+        ui_label(content, STR_KEY_LIGHT);
+        lv_obj_t *toggle = lv_switch_create(content);
+        lv_obj_add_event_cb(toggle, key_light_changed, LV_EVENT_VALUE_CHANGED, NULL);
+    }
 
     ui_button(content, STR_BACK, leave, NULL);
     ui_page_timer(refresh, 100);

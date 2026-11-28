@@ -8,8 +8,17 @@
 #include "lvgl.h"
 
 #define UI_BAR_HEIGHT 24
-#define UI_WIDTH 320
-#define UI_CONTENT_HEIGHT (240 - UI_BAR_HEIGHT)
+#define UI_WIDTH BOARD_LCD_WIDTH
+#define UI_CONTENT_HEIGHT (BOARD_LCD_HEIGHT - UI_BAR_HEIGHT)
+
+#define UI_WIDE (BOARD_LCD_WIDTH >= 480)  // 3.5 inch, 480x320
+// The plain ESP32 has no PSRAM: only the visible page and tab exist, and they share one
+// data buffer.
+#ifdef CONFIG_IDF_TARGET_ESP32
+#define UI_LOW_MEMORY 1
+#else
+#define UI_LOW_MEMORY 0
+#endif
 
 typedef enum {
     PAGE_MAIN,  // the swipeable tabs

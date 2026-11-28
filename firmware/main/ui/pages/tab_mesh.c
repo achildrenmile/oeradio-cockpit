@@ -68,7 +68,7 @@ static void move(int delta)
 
 static lv_obj_t *counter(lv_obj_t *parent, const char *caption)
 {
-    lv_obj_t *box = ui_card(parent, 0, 0, 144, LV_SIZE_CONTENT);
+    lv_obj_t *box = ui_card(parent, 0, 0, (UI_WIDTH - 32) / 2, LV_SIZE_CONTENT);
     lv_obj_set_flex_flow(box, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_style_pad_hor(box, 10, 0);
     lv_obj_set_style_pad_ver(box, 4, 0);
@@ -84,7 +84,7 @@ static lv_obj_t *counter(lv_obj_t *parent, const char *caption)
 static void create(lv_obj_t *body)
 {
     if (!s_data) {
-        s_data = lv_malloc(sizeof(*s_data));
+        s_data = tabs_buffer(sizeof(*s_data));
         s_buffer = lv_malloc(BUFFER_SIZE);
     }
     s_body = body;
@@ -98,7 +98,7 @@ static void create(lv_obj_t *body)
     s_nodes = counter(row, STR_MESH_NODES);
     s_repeaters = counter(row, STR_MESH_REPEATERS);
     s_text = ui_label(body, STR_WAITING);
-    lv_obj_set_style_text_font(s_text, UI_FONT_SMALL, 0);
+    lv_obj_set_style_text_font(s_text, UI_FONT_ROW, 0);
 }
 
 const tab_t tab_mesh = {

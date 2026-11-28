@@ -10,7 +10,7 @@ Quellen und Werkzeuge für das Erscheinungsbild der Firmware. Die Lizenz steht i
 | Inter (im Container geladen) | `firmware/main/ui/fonts/` |
 | Lucide (im Container installiert) | `firmware/main/ui/assets/icons.h` |
 | `source/oeradio-logo.png` | `firmware/main/ui/assets/brand_oeradio.h` (Boot-Splash, Logo der Statusleiste) |
-| Natural Earth (im Container geladen) | `firmware/main/ui/assets/worldmap.h` |
+| Natural Earth (im Container geladen) | `firmware/main/ui/assets/worldmap.h`, `worldmap_wide.h` (480×240) |
 
 ## Neu bauen
 

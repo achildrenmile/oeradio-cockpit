@@ -1,6 +1,9 @@
 #include "board.h"
 #include "esp_err.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "net.h"
 #include "nvs_flash.h"
 #include "settings_store.h"
@@ -36,4 +39,11 @@ void app_main(void)
     }
     ESP_LOGI("main", "touch=%d keyboard=%d battery=%dmV", board.touch != NULL,
              board.keypad != NULL, board_battery_mv());
+    for (;;) {
+        ESP_LOGI("main", "heap free=%u min=%u largest=%u",
+                 (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
+                 (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
+                 (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
+        vTaskDelay(pdMS_TO_TICKS(60000));
+    }
 }

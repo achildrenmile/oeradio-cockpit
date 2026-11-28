@@ -18,6 +18,7 @@ typedef struct {
     char ssid[33];
     int8_t rssi;
     bool secure;
+    uint8_t channel;
 } wifi_ap_t;
 
 // Picks the saved network to connect to from a scan result. Signal strength and list

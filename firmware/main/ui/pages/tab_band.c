@@ -24,13 +24,26 @@ static lv_obj_t *label(lv_obj_t *parent, const char *text, int x, int y, const l
     return obj;
 }
 
+// Layout for 320x216 and for the 480x296 of the wide display.
+#define CARD_WIDTH ((UI_WIDTH - 32) / 3)
+#define CARD_HEIGHT (UI_WIDE ? 56 : 46)
+#define NAME_X (UI_WIDE ? 24 : 16)
+#define DAY_X (UI_WIDE ? 168 : 112)
+#define NIGHT_X (UI_WIDE ? 320 : 212)
+#define PILL_WIDTH (UI_WIDE ? 120 : 80)
+#define HEADER_Y (UI_WIDE ? 70 : 58)
+#define ROW_Y (UI_WIDE ? 94 : 76)
+#define ROW_STEP (UI_WIDE ? 30 : 20)
+#define FOOT_Y (UI_WIDE ? 220 : 162)
+#define FOOT_STEP (UI_WIDE ? 22 : 16)
+
 static lv_obj_t *traffic_light(lv_obj_t *parent, int x, int y)
 {
-    lv_obj_t *obj = label(parent, "", x, y, UI_FONT_SMALL);
-    lv_obj_set_size(obj, 80, 16);
+    lv_obj_t *obj = label(parent, "", x, y, UI_FONT_ROW);
+    lv_obj_set_size(obj, PILL_WIDTH, UI_WIDE ? 22 : 16);
     lv_obj_set_style_text_align(obj, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_set_style_text_color(obj, UI_COLOR_ACCENT_CONTRAST, 0);
-    lv_obj_set_style_radius(obj, 8, 0);
+    lv_obj_set_style_radius(obj, 11, 0);
     lv_obj_set_style_pad_top(obj, 1, 0);
     return obj;
 }
@@ -114,7 +127,7 @@ static void refresh(bool data)
 static void create(lv_obj_t *body)
 {
     if (!s_data) {
-        s_data = lv_malloc(sizeof(*s_data));
+        s_data = tabs_buffer(sizeof(*s_data));
     }
     s_hint = label(body, STR_WAITING, 8, 8, UI_FONT_NORMAL);
 
@@ -127,27 +140,30 @@ static void create(lv_obj_t *body)
     static const char *const names[] = {STR_BAND_SFI, STR_BAND_K, STR_BAND_A};
     lv_obj_t **const values[] = {&s_sfi, &s_k, &s_a};
     for (int i = 0; i < 3; i++) {
-        lv_obj_t *card = ui_card(s_body, 8 + i * 104, 6, 96, 46);
-        lv_obj_t *name = label(card, names[i], 8, 3, UI_FONT_SMALL);
+        lv_obj_t *card =
+            ui_card(s_body, 8 + i * (CARD_WIDTH + 8), 6, CARD_WIDTH, CARD_HEIGHT);
+        lv_obj_t *name = label(card, names[i], 8, UI_WIDE ? 5 : 3, UI_FONT_ROW);
         lv_obj_set_style_text_color(name, UI_COLOR_MUTED, 0);
-        *values[i] = label(card, "", 8, 17, UI_FONT_LARGE);
+        *values[i] = label(card, "", 8, UI_WIDE ? 25 : 17, UI_FONT_LARGE);
     }
     const char *const headers[] = {STR_BAND_HEADER, STR_BAND_DAY, STR_BAND_NIGHT};
-    const int columns[] = {16, 140, 232};
+    // Day and night are centred over their pills.
+    const int columns[] = {NAME_X, DAY_X + PILL_WIDTH / 2 - 14, NIGHT_X + PILL_WIDTH / 2 - 20};
     for (int i = 0; i < 3; i++) {
-        lv_obj_t *head = label(s_body, headers[i], columns[i], 58, UI_FONT_SMALL);
+        lv_obj_t *head = label(s_body, headers[i], columns[i], HEADER_Y, UI_FONT_ROW);
         lv_obj_set_style_text_color(head, UI_COLOR_MUTED, 0);
     }
     for (int i = 0; i < ROWS; i++) {
-        const int y = 76 + i * 20;
-        s_name[i] = label(s_body, "", 16, y + 1, UI_FONT_SMALL);
-        s_day[i] = traffic_light(s_body, 112, y);
-        s_night[i] = traffic_light(s_body, 212, y);
+        const int y = ROW_Y + i * ROW_STEP;
+        s_name[i] = label(s_body, "", NAME_X, y + 1, UI_FONT_ROW);
+        s_day[i] = traffic_light(s_body, DAY_X, y);
+        s_night[i] = traffic_light(s_body, NIGHT_X, y);
     }
-    s_small = label(s_body, "", 16, 162, UI_FONT_SMALL);
-    s_vhf = label(s_body, "", 16, 178, UI_FONT_SMALL);
+    s_small = label(s_body, "", NAME_X, FOOT_Y, UI_FONT_ROW);
+    s_vhf = label(s_body, "", NAME_X, FOOT_Y + FOOT_STEP, UI_FONT_ROW);
     // HAMQSL asks to be credited.
-    lv_obj_t *source = label(s_body, STR_BAND_SOURCE, 16, 198, UI_FONT_SMALL);
+    lv_obj_t *source = label(s_body, STR_BAND_SOURCE, NAME_X, FOOT_Y + 2 * FOOT_STEP + 4,
+                             UI_FONT_SMALL);
     lv_obj_set_style_text_color(source, UI_COLOR_MUTED, 0);
 }
 

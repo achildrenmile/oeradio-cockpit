@@ -26,5 +26,8 @@ extern const tab_t tab_clock, tab_band, tab_pota, tab_dx, tab_mesh, tab_news, ta
 const settings_t *tabs_settings(void);
 // Current time, 0 while the clock is not set.
 int64_t tabs_now(void);
+// Working copy of a topic for the tab being built. Kept for the lifetime of the program; with
+// little memory all tabs get the same one.
+void *tabs_buffer(size_t size);
 // Registers a widget of the settings tab for the focus group and the shortcut keys.
 void tabs_add_focus(lv_obj_t *obj);

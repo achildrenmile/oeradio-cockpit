@@ -4,10 +4,17 @@
 #include <string.h>
 
 #include "esp_heap_caps.h"
+#include "sdkconfig.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "parse.h"
+
+#ifdef CONFIG_SPIRAM
+#define BUFFER_CAPS MALLOC_CAP_SPIRAM
+#else
+#define BUFFER_CAPS MALLOC_CAP_8BIT
+#endif
 
 static const char *TAG = "store";
 
@@ -26,12 +33,12 @@ static atomic_bool s_update_recommended;
 esp_err_t store_init(void)
 {
     s_mutex = xSemaphoreCreateMutex();
-    s_scratch = heap_caps_malloc(sizeof(*s_scratch), MALLOC_CAP_SPIRAM);
+    s_scratch = heap_caps_malloc(sizeof(*s_scratch), BUFFER_CAPS);
     if (!s_mutex || !s_scratch) {
         return ESP_ERR_NO_MEM;
     }
     for (int i = 0; i < TOPIC_COUNT; i++) {
-        s_data[i] = heap_caps_calloc(1, s_sizes[i], MALLOC_CAP_SPIRAM);
+        s_data[i] = heap_caps_calloc(1, s_sizes[i], BUFFER_CAPS);
         if (!s_data[i]) {
             return ESP_ERR_NO_MEM;
         }

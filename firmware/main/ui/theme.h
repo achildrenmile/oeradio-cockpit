@@ -3,6 +3,7 @@
 
 #include "lvgl.h"
 #include "palette.h"
+#include "ui.h"
 
 LV_FONT_DECLARE(ui_font_12)
 LV_FONT_DECLARE(ui_font_16)
@@ -13,6 +14,8 @@ LV_FONT_DECLARE(ui_font_48)
 #define UI_FONT_NORMAL (&ui_font_16)
 #define UI_FONT_LARGE (&ui_font_24)
 #define UI_FONT_HUGE (&ui_font_48)
+// Lists and table-like pages: 12 px would be tiny on the 3.5 inch display.
+#define UI_FONT_ROW (UI_WIDE ? UI_FONT_NORMAL : UI_FONT_SMALL)
 
 void ui_theme_init(lv_display_t *display);
 

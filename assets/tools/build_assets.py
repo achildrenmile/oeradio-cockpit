@@ -220,12 +220,27 @@ def build_brand(colors: dict[str, str]) -> None:
     (ASSETS / "brand_oeradio.h").write_text("\n".join(lines))
 
 
+def build_wide_map() -> None:
+    """480x240 anti-aliased land coverage for the wide display, drawn straight from flash."""
+    sys.path.insert(0, str(REPO / "assets/tools"))
+    import make_worldmap
+
+    bits, stride = make_worldmap.land_bits("/opt/naturalearth/land.geojson", 1920, 960)
+    mask = Image.frombytes("1", (1920, 960), bytes(bits), "raw", "1", stride).convert("L")
+    picture = Image.new("RGBA", (480, 240))
+    picture.putalpha(mask.resize((480, 240), Image.BOX))
+    lines = header("Natural Earth 1:110m land (public domain)")
+    lines += image("worldmap_wide", picture, "A8")
+    (ASSETS / "worldmap_wide.h").write_text("\n".join(lines))
+
+
 def main() -> None:
     ASSETS.mkdir(exist_ok=True)
     colors = build_palette()
     build_fonts()
     build_icons()
     build_brand(colors)
+    build_wide_map()
     subprocess.run(
         [
             sys.executable, str(REPO / "assets/tools/make_worldmap.py"),

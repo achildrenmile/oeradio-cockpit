@@ -1,6 +1,16 @@
 # Firmware
 
-ESP-IDF-Firmware für den LilyGO T-Deck v1 mit LVGL 9 (siehe [ADR 0004](../docs/adr/0004-esp-idf-lvgl-firmware.md)).
+ESP-IDF-Firmware mit LVGL 9 (siehe [ADR 0004](../docs/adr/0004-esp-idf-lvgl-firmware.md)) für zwei Boards
+([ADR 0007](../docs/adr/0007-esp32-touchdown-second-board.md)): LilyGO T-Deck v1 und
+[ESP32 TouchDown](#esp32-touchdown).
+
+> **Teststand:** Auf echter Hardware wird derzeit **nur der ESP32 TouchDown** getestet. Der **T-Deck ist
+> noch offen** und muss selbst getestet werden ([Prüfliste](#prüfliste-am-gerät)), ebenso jede andere
+> Hardware. Für den T-Deck sind bisher nur Build, Host-Tests und Simulator grün.
+>
+> Am TouchDown bestätigt: Bild, Bedienung per Touch, WLAN, Start und Speicherverbrauch im Leerlauf.
+> **Noch nicht geprüft:** die Datenseiten mit Daten vom Broker, die verschlüsselte MQTT-Verbindung bis
+> zum Datenempfang, Akkuanzeige und Langzeitbetrieb.
 Stand: alle sieben Seiten des MVP im Erscheinungsbild von oeradio.at (Assets: [`assets/`](../assets/README.md)).
 [Screenshots](../docs/screenshots/README.md). Pins und Quellen: [`docs/hardware.md`](docs/hardware.md).
 
@@ -74,6 +84,29 @@ Ohne Installation mit Docker (Image ca. 12 GB; die Build-Dateien gehören danach
 docker run --rm -v "$PWD:/project" -w /project espressif/idf:release-v5.5 idf.py set-target esp32s3 build
 ```
 
+## ESP32 TouchDown
+
+Eigenes Build-Verzeichnis, damit sich die beiden Ziele nicht in die Quere kommen:
+
+```sh
+idf.py -B build-touchdown -DIDF_TARGET=esp32 -DSDKCONFIG=build-touchdown/sdkconfig build
+idf.py -B build-touchdown -p /dev/ttyUSB0 flash monitor
+```
+
+Wer die ursprüngliche Firmware des Geräts behalten will, sichert sie vorher
+(`esptool.py -p /dev/ttyUSB0 read_flash 0 0x400000 sicherung.bin`). Die Sicherung kann WLAN-Daten
+enthalten und gehört nicht ins Repo.
+
+Unterschiede zum T-Deck:
+
+- Bedienung nur per Touch: wischen, tippen, Bildschirmtastatur (Ziffern und Zeichen unter „1#“, ✓ bestätigt).
+- Ohne PSRAM wird nur die sichtbare Seite aufgebaut; beim Wischen ist die nächste kurz leer.
+- App ca. 1,74 MiB, belegt 93 % eines OTA-Slots (1,875 MiB). Viel Platz für Neues ist nicht.
+- Im Betrieb waren mindestens ca. 55 KB RAM frei, auch beim TLS-Handshake.
+
+Prüfliste: Bild und Farben, Touch trifft, Assistent bis zur Uhr, alle sieben Seiten, Daten vom Broker,
+30 min ohne Neustart.
+
 ## Branding
 
 Standard ist das Logo von oeradio.at. Ohne Logo (z. B. für Forks, siehe
@@ -85,7 +118,8 @@ idf.py -B build-generic -DSDKCONFIG=build-generic/sdkconfig \
   -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.generic" build
 ```
 
-Der Simulator nimmt dafür `-DBRANDING=generic`.
+Der Simulator nimmt dafür `-DBRANDING=generic`, für das 480×320-Display des TouchDown `-DBOARD=touchdown`
+(dann nur Screenshots, ohne Bedienprüfung).
 
 ## Tests
 

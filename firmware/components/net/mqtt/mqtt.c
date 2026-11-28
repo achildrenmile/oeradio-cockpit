@@ -5,6 +5,7 @@
 
 #include "esp_crt_bundle.h"
 #include "esp_heap_caps.h"
+#include "sdkconfig.h"
 #include "esp_log.h"
 #include "esp_mac.h"
 #include "esp_random.h"
@@ -21,6 +22,12 @@
 #define STABLE_US (60 * 1000000LL)
 
 typedef enum { CMD_NET_UP, CMD_NET_DOWN, CMD_SETTINGS, CMD_CONNECTED, CMD_DISCONNECTED } command_t;
+
+#ifdef CONFIG_SPIRAM
+#define BUFFER_CAPS MALLOC_CAP_SPIRAM
+#else
+#define BUFFER_CAPS MALLOC_CAP_8BIT
+#endif
 
 static const char *TAG = "mqtt";
 
@@ -213,7 +220,7 @@ static void control_task(void *arg)
 esp_err_t net_mqtt_start(void)
 {
     s_queue = xQueueCreate(8, sizeof(command_t));
-    char *buffer = heap_caps_malloc(MODEL_MAX_MESSAGE, MALLOC_CAP_SPIRAM);
+    char *buffer = heap_caps_malloc(MODEL_MAX_MESSAGE, BUFFER_CAPS);
     if (!s_queue || !buffer) {
         return ESP_ERR_NO_MEM;
     }

@@ -8,7 +8,7 @@
 #include "ui.h"
 
 #define NOW 1795874700  // matches the timestamps in sim/data
-#define HEIGHT 240
+#define HEIGHT BOARD_LCD_HEIGHT
 
 #define CHECK(condition)                                                     \
     do {                                                                     \
@@ -195,8 +195,37 @@ int main(int argc, char **argv)
     setup();
     sim_net.wifi = WIFI_STATE_SEARCHING;
     shot("00-splash");
-    run(1500);
+    run(2500);  // splash time
     sim_net.wifi = WIFI_STATE_CONNECTED;
+
+    // The wide display is only photographed: the touch positions below fit 320x240.
+    if (UI_WIDE) {
+        key('x');
+        ui_show(PAGE_MAIN);
+        strcpy(sim_settings.callsign, "OE0DEMO");
+        strcpy(sim_settings.locator, "JN66ur");
+        run(600);
+        const char *const all[] = {"status", "solar", "pota", "dx", "mesh", "news"};
+        for (size_t i = 0; i < sizeof(all) / sizeof(all[0]); i++) {
+            load(all[i]);
+        }
+        const char *const names[] = {"01-clock", "02-band", "03-pota", "04-dx",
+                                     "05-mesh",  "06-news", "07-settings"};
+        for (int i = 0; i < TAB_COUNT; i++) {
+            ui_show(PAGE_MAIN);
+            run(300);
+            key('1' + i);
+            shot(names[i]);
+        }
+        key('3');
+        ball(0, 1);
+        click();
+        shot("03-pota-detail");
+        ui_show(PAGE_STATION);
+        shot("12-station");
+        puts("sim: ok (wide, screenshots only)");
+        return 0;
+    }
 
     // First run wizard, keyboard only.
     CHECK(ui_page() == PAGE_WIZARD_CALLSIGN);
@@ -315,6 +344,7 @@ int main(int argc, char **argv)
 
     // Swipes also work over the scrollable pages, and taps on buttons and rows.
     key('5');
+    run(600);  // let the page animation finish before the finger comes down
     swipe(280, 40);
     CHECK(ui_tab() == TAB_NEWS);
     tap(100, 30);

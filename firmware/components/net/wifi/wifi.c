@@ -33,6 +33,7 @@ static wifi_entry_t s_current;
 static wifi_ap_t s_aps[NET_SCAN_MAX];
 static size_t s_ap_count;
 static uint32_t s_generation;
+static atomic_bool s_rejected;
 
 static void set_state(wifi_state_t state)
 {
@@ -48,6 +49,12 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
         const wifi_event_sta_disconnected_t *event = data;
         ESP_LOGW(TAG, "disconnected, reason %d", event->reason);
+        // Routers report a wrong password in several ways.
+        if (event->reason == WIFI_REASON_AUTH_EXPIRE || event->reason == WIFI_REASON_AUTH_FAIL ||
+            event->reason == WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT ||
+            event->reason == WIFI_REASON_HANDSHAKE_TIMEOUT) {
+            atomic_store(&s_rejected, true);
+        }
         xEventGroupSetBits(s_events, BIT_LOST);
     } else if (base == IP_EVENT && id == IP_EVENT_STA_LOST_IP) {
         xEventGroupSetBits(s_events, BIT_LOST);
@@ -74,9 +81,21 @@ static void scan(void)
         text_copy(ap->ssid, sizeof(ap->ssid), ssid);
         ap->rssi = records[i].rssi;
         ap->secure = records[i].authmode != WIFI_AUTH_OPEN;
+        ap->channel = records[i].primary;
     }
     s_generation++;
     xSemaphoreGive(s_mutex);
+}
+
+// Channel of the strongest access point of a network (the scan result is sorted by signal).
+static uint8_t channel_of(const char *ssid)
+{
+    for (size_t i = 0; i < s_ap_count; i++) {
+        if (strcmp(s_aps[i].ssid, ssid) == 0) {
+            return s_aps[i].channel;
+        }
+    }
+    return 0;
 }
 
 static bool connect_to(const wifi_entry_t *entry)
@@ -89,8 +108,9 @@ static bool connect_to(const wifi_entry_t *entry)
     // No downgrade to open or WEP for a network that has a password.
     config.sta.threshold.authmode = entry->password[0] ? WIFI_AUTH_WPA2_PSK : WIFI_AUTH_OPEN;
     config.sta.pmf_cfg.capable = true;
-    config.sta.scan_method = WIFI_ALL_CHANNEL_SCAN;
-    config.sta.sort_method = WIFI_CONNECT_AP_BY_SIGNAL;
+    // The channel is known from our own scan: starting there saves a second full scan (2 s).
+    config.sta.channel = channel_of(entry->ssid);
+    config.sta.scan_method = WIFI_FAST_SCAN;
 
     xEventGroupClearBits(s_events, BIT_GOT_IP | BIT_LOST);
     if (esp_wifi_set_config(WIFI_IF_STA, &config) != ESP_OK || esp_wifi_connect() != ESP_OK) {
@@ -119,6 +139,7 @@ static bool still_saved(const settings_t *settings, const wifi_entry_t *entry)
 // Returns when the connection is lost or the network was removed from the settings.
 static void stay_connected(settings_t *settings)
 {
+    atomic_store(&s_rejected, false);
     set_state(WIFI_STATE_CONNECTED);
     ESP_LOGI(TAG, "connected to \"%s\"", s_current.ssid);
     net_mqtt_network_up();
@@ -219,6 +240,7 @@ esp_err_t net_wifi_start(void)
 
 void net_wifi_settings_changed(void)
 {
+    atomic_store(&s_rejected, false);
     xEventGroupSetBits(s_events, BIT_CHANGED);
 }
 
@@ -231,6 +253,7 @@ void net_wifi_status(net_status_t *out)
 {
     xSemaphoreTake(s_mutex, portMAX_DELAY);
     out->wifi = s_state;
+    out->wifi_rejected = s_state != WIFI_STATE_CONNECTED && atomic_load(&s_rejected);
     if (s_state == WIFI_STATE_CONNECTED || s_state == WIFI_STATE_CONNECTING) {
         text_copy(out->ssid, sizeof(out->ssid), s_current.ssid);
     }

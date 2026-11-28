@@ -4,6 +4,7 @@
 
 // Status bar
 #define STR_BAR_SERVER_OFFLINE "Server offline"
+#define STR_BAR_WIFI_REJECTED "WLAN-Passwort?"
 #define STR_BAR_UPDATE "Update empf."
 #define STR_BAR_RETRY_FMT "%ds"
 #define STR_BAR_TIME_FMT "%02d:%02dz"

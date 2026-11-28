@@ -48,8 +48,8 @@ void list_create(list_t *list, lv_obj_t *parent, const int *widths, int columns,
     lv_obj_remove_style_all(list->table);
     lv_obj_set_size(list->table, LV_PCT(100), LV_PCT(100));
     lv_obj_set_scroll_dir(list->table, LV_DIR_VER);  // horizontal swipes change the page
-    lv_obj_set_style_text_font(list->table, UI_FONT_SMALL, LV_PART_ITEMS);
-    lv_obj_set_style_pad_ver(list->table, 4, LV_PART_ITEMS);
+    lv_obj_set_style_text_font(list->table, UI_FONT_ROW, LV_PART_ITEMS);
+    lv_obj_set_style_pad_ver(list->table, UI_WIDE ? 6 : 4, LV_PART_ITEMS);
     lv_obj_set_style_pad_hor(list->table, 3, LV_PART_ITEMS);
     lv_obj_set_style_bg_opa(list->table, LV_OPA_COVER, LV_PART_ITEMS);
     lv_table_set_column_count(list->table, columns);

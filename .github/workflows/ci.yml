@@ -116,6 +116,25 @@ jobs:
           idf.py -B /tmp/generic -DSDKCONFIG=/tmp/generic/sdkconfig \
             -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.generic" build
           grep -q '^CONFIG_COCKPIT_BRANDING_GENERIC=y' /tmp/generic/sdkconfig
+      - name: Build for ESP32 TouchDown
+        shell: bash
+        working-directory: firmware
+        run: |
+          . "$IDF_PATH/export.sh"
+          idf.py -B build-touchdown -DIDF_TARGET=esp32 -DSDKCONFIG=build-touchdown/sdkconfig build
+          cmake -S sim -B /tmp/sim-wide -DBOARD=touchdown
+          cmake --build /tmp/sim-wide -j "$(nproc)"
+          mkdir /tmp/shots-wide
+          ASAN_OPTIONS=detect_leaks=0 /tmp/sim-wide/sim sim/data /tmp/shots-wide
+      - uses: actions/upload-artifact@v7
+        with:
+          name: firmware-touchdown
+          if-no-files-found: error
+          path: |
+            firmware/build-touchdown/*.bin
+            firmware/build-touchdown/bootloader/bootloader.bin
+            firmware/build-touchdown/partition_table/partition-table.bin
+            firmware/build-touchdown/flasher_args.json
       - uses: actions/upload-artifact@v7
         with:
           name: firmware

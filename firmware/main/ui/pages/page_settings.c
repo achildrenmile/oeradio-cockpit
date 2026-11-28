@@ -53,7 +53,7 @@ static void menu_button(lv_obj_t *parent, const lv_image_dsc_t *icon, const char
 {
     lv_obj_t *button = lv_button_create(parent);
     lv_obj_add_event_cb(button, go, LV_EVENT_CLICKED, (void *)(uintptr_t)page);
-    lv_obj_set_size(button, 148, 60);
+    lv_obj_set_size(button, UI_WIDE ? 149 : 148, UI_WIDE ? 90 : 60);
     lv_obj_set_flex_flow(button, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(button, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);

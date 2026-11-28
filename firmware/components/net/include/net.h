@@ -15,6 +15,7 @@ typedef enum { WIFI_STATE_NONE_SAVED, WIFI_STATE_SEARCHING, WIFI_STATE_CONNECTIN
 
 typedef struct {
     wifi_state_t wifi;
+    bool wifi_rejected;  // the router refused the last login, most likely a wrong password
     char ssid[33];
     int rssi;
     bool mqtt_connected;

@@ -9,7 +9,8 @@
 #include "tabs.h"
 #include "ui.h"
 
-static const int s_widths[] = {88, 72, 60, 50, 50};
+static const int s_widths[] = {UI_WIDE ? 132 : 88, UI_WIDE ? 108 : 72, UI_WIDE ? 96 : 60,
+                               UI_WIDE ? 72 : 50, UI_WIDE ? 72 : 50};
 
 static pota_msg_t *s_data;
 static list_t s_list;
@@ -105,7 +106,7 @@ static void activate(void)
 static void create(lv_obj_t *body)
 {
     if (!s_data) {
-        s_data = lv_malloc(sizeof(*s_data));
+        s_data = tabs_buffer(sizeof(*s_data));
     }
     list_create(&s_list, body, s_widths, 5, activate_row);
     s_hint = ui_label(body, STR_WAITING);

@@ -85,7 +85,7 @@ static void test_wifi_list(void)
 static void test_wifi_select(void)
 {
     const wifi_entry_t saved[] = {{"shack", "password"}, {"phone", "password"}};
-    wifi_ap_t aps[] = {{"shack", -70, true}, {"phone", -65, true}, {"other", -30, true}};
+    wifi_ap_t aps[] = {{"shack", -70, true, 1}, {"phone", -65, true, 6}, {"other", -30, true, 11}};
 
     CHECK(wifi_select(saved, 2, aps, 3, 0) == 0);  // priority beats 5 dB
     aps[0].rssi = -80;
