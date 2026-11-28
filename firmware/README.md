@@ -8,9 +8,9 @@ ESP-IDF-Firmware mit LVGL 9 (siehe [ADR 0004](../docs/adr/0004-esp-idf-lvgl-firm
 > noch offen** und muss selbst getestet werden ([Prüfliste](#prüfliste-am-gerät)), ebenso jede andere
 > Hardware. Für den T-Deck sind bisher nur Build, Host-Tests und Simulator grün.
 >
-> Am TouchDown bestätigt: Bild, Bedienung per Touch, WLAN, Start und Speicherverbrauch im Leerlauf.
-> **Noch nicht geprüft:** die Datenseiten mit Daten vom Broker, die verschlüsselte MQTT-Verbindung bis
-> zum Datenempfang, Akkuanzeige und Langzeitbetrieb.
+> Am TouchDown bestätigt: Bild, Bedienung per Touch, WLAN, Start, Speicherverbrauch, die verschlüsselte
+> MQTT-Verbindung (`wss://`) und die Datenseiten mit echten Daten vom Broker.
+> **Noch nicht geprüft:** Akkuanzeige und Langzeitbetrieb.
 Stand: alle sieben Seiten des MVP im Erscheinungsbild von oeradio.at (Assets: [`assets/`](../assets/README.md)).
 [Screenshots](../docs/screenshots/README.md). Pins und Quellen: [`docs/hardware.md`](docs/hardware.md).
 

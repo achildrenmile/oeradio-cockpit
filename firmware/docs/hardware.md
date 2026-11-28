@@ -47,7 +47,8 @@ Quelle: [DustinWatts/esp32-touchdown](https://github.com/DustinWatts/esp32-touch
 (a7ba56cf3607a8628417bc593e9599291c3b2fdd), gelesen am 2026-11-28.
 
 Der TouchDown ist das einzige auf echter Hardware getestete Board. Bestätigt: Bild, Bedienung per Touch,
-WLAN, Speicher im Leerlauf. Noch offen: Akkuanzeige, Piezo, SD-Karte (beide ungenutzt) und Langzeitbetrieb.
+WLAN, `wss://`-Verbindung, Datenseiten mit echten Daten und Speicherverbrauch. Noch offen: Akkuanzeige,
+Piezo, SD-Karte (beide ungenutzt) und Langzeitbetrieb.
 
 ESP32-WROOM-32D (ESP32-D0WD), 4 MB Flash, **kein PSRAM**, USB über CP2102.
 
