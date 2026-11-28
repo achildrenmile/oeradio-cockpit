@@ -1,0 +1,18 @@
+menu "oeradio-cockpit"
+
+    choice COCKPIT_BRANDING
+        prompt "Branding"
+        default COCKPIT_BRANDING_ODERADIO
+        help
+            Logo and boot splash. The oeradio.at name and logo are marks of oeradio.at
+            (see LICENSE-ASSETS.md): forks that distribute devices use "generic" or
+            their own artwork.
+
+        config COCKPIT_BRANDING_ODERADIO
+            bool "oeradio.at"
+
+        config COCKPIT_BRANDING_GENERIC
+            bool "generic (no oeradio.at logo)"
+    endchoice
+
+endmenu

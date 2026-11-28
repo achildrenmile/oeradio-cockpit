@@ -11,6 +11,7 @@ dist/
 
 # ESP-IDF
 firmware/build/
+firmware/build-*/
 firmware/managed_components/
 firmware/sdkconfig
 firmware/sdkconfig.old

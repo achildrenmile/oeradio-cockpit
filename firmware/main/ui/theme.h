@@ -1,22 +1,23 @@
-// Colours and fonts in one place. Placeholder look until the assets of phase 08.
+// Fonts, shared styles and widgets of the look. Colours come from the generated palette.h.
 #pragma once
 
 #include "lvgl.h"
+#include "palette.h"
 
-#define UI_COLOR_BG lv_color_hex(0x10151c)
-#define UI_COLOR_SURFACE lv_color_hex(0x1c2530)
-#define UI_COLOR_TEXT lv_color_hex(0xe8edf2)
-#define UI_COLOR_MUTED lv_color_hex(0x8b99a8)
-#define UI_COLOR_ACCENT lv_color_hex(0x4cc2ff)
-#define UI_COLOR_GOOD lv_color_hex(0x3fbf6f)
-#define UI_COLOR_FAIR lv_color_hex(0xf2b134)
-#define UI_COLOR_POOR lv_color_hex(0xe5534b)
-#define UI_COLOR_SEA lv_color_hex(0x16456b)
-#define UI_COLOR_LAND lv_color_hex(0x5d9c59)
+LV_FONT_DECLARE(ui_font_12)
+LV_FONT_DECLARE(ui_font_16)
+LV_FONT_DECLARE(ui_font_24)
+LV_FONT_DECLARE(ui_font_48)
 
-#define UI_FONT_SMALL (&lv_font_montserrat_12)
-#define UI_FONT_NORMAL (&lv_font_montserrat_14)
-#define UI_FONT_LARGE (&lv_font_montserrat_28)
-#define UI_FONT_HUGE (&lv_font_montserrat_48)
+#define UI_FONT_SMALL (&ui_font_12)
+#define UI_FONT_NORMAL (&ui_font_16)
+#define UI_FONT_LARGE (&ui_font_24)
+#define UI_FONT_HUGE (&ui_font_48)
 
 void ui_theme_init(lv_display_t *display);
+
+// An A8 icon in the given colour.
+lv_obj_t *ui_icon(lv_obj_t *parent, const lv_image_dsc_t *icon, lv_color_t color);
+void ui_icon_set(lv_obj_t *obj, const lv_image_dsc_t *icon, lv_color_t color);
+// Rounded panel without padding, for values that belong together.
+lv_obj_t *ui_card(lv_obj_t *parent, int x, int y, int width, int height);

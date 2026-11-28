@@ -38,6 +38,5 @@ bool calc_stale(int64_t now, int64_t ts, int interval_s);
 bool calc_spot_visible(uint16_t band_mask, uint8_t mode_mask, const char *prefixes,
                        const char *band, int32_t khz, const char *mode, const char *callsign);
 
-// The built in fonts only have ASCII, so spell out umlauts and the ellipsis.
-// To be removed with the project fonts (phase 08).
+// Copy for display: characters without a glyph in the fonts (emoji, other scripts) become "?".
 void calc_displayable(char *out, size_t size, const char *in);

@@ -4,6 +4,7 @@
 #include <string.h>
 #include <time.h>
 
+#include "assets/icons.h"
 #include "assets/worldmap.h"
 #include "calc.h"
 #include "strings_de.h"
@@ -13,7 +14,7 @@
 
 #define TWILIGHT_COS (-0.1045f)  // civil twilight, sun 6 degrees below the horizon
 
-static lv_obj_t *s_utc, *s_local, *s_sun, *s_map;
+static lv_obj_t *s_utc, *s_local, *s_date, *s_rise, *s_set, *s_locator, *s_map;
 static uint16_t *s_pixels;  // allocated once, kept across page changes
 static int64_t s_map_minute;
 static double s_lat, s_lon;
@@ -58,6 +59,18 @@ static void draw_map(time_t now, bool night_known)
             s_pixels[y * WORLDMAP_WIDTH + x] = shades[land][light];
         }
     }
+    if (night_known) {
+        const int sx = (int)(((float)sun_lon + 180) * WORLDMAP_WIDTH / 360);
+        const int sy = (int)((90 - (float)sun_lat) * WORLDMAP_HEIGHT / 180);
+        for (int dy = -4; dy <= 4; dy++) {
+            for (int dx = -4; dx <= 4; dx++) {
+                const int x = (sx + dx + WORLDMAP_WIDTH) % WORLDMAP_WIDTH, y = sy + dy;
+                if (dx * dx + dy * dy <= 16 && y >= 0 && y < WORLDMAP_HEIGHT) {
+                    s_pixels[y * WORLDMAP_WIDTH + x] = lv_color_to_u16(UI_COLOR_SUN);
+                }
+            }
+        }
+    }
     if (s_located) {
         const int px = (int)((s_lon + 180) * WORLDMAP_WIDTH / 360);
         const int py = (int)((90 - s_lat) * WORLDMAP_HEIGHT / 180);
@@ -76,19 +89,19 @@ static void draw_map(time_t now, bool night_known)
 
 static void show_sun(const struct tm *utc)
 {
-    const char *locator = tabs_settings()->locator;
+    lv_label_set_text(s_rise, STR_NONE);
+    lv_label_set_text(s_set, STR_NONE);
     if (!s_located) {
-        lv_label_set_text(s_sun, locator);
         return;
     }
     const sun_times_t sun = calc_sun_times(utc->tm_yday + 1, s_lat, s_lon);
     if (sun.kind == SUN_ALWAYS_UP) {
-        lv_label_set_text_fmt(s_sun, STR_CLOCK_POLAR_DAY_FMT, locator);
+        lv_label_set_text(s_rise, STR_CLOCK_POLAR_DAY);
     } else if (sun.kind == SUN_ALWAYS_DOWN) {
-        lv_label_set_text_fmt(s_sun, STR_CLOCK_POLAR_NIGHT_FMT, locator);
+        lv_label_set_text(s_set, STR_CLOCK_POLAR_NIGHT);
     } else {
-        lv_label_set_text_fmt(s_sun, STR_CLOCK_SUN_FMT, locator, sun.rise_min / 60,
-                              sun.rise_min % 60, sun.set_min / 60, sun.set_min % 60);
+        lv_label_set_text_fmt(s_rise, STR_CLOCK_SUN_FMT, sun.rise_min / 60, sun.rise_min % 60);
+        lv_label_set_text_fmt(s_set, STR_CLOCK_SUN_FMT, sun.set_min / 60, sun.set_min % 60);
     }
 }
 
@@ -99,16 +112,15 @@ static void refresh(bool data)
     if (!now) {
         lv_label_set_text(s_utc, STR_BAR_NO_TIME);
         lv_label_set_text(s_local, STR_CLOCK_WAITING);
-        lv_label_set_text(s_sun, tabs_settings()->locator);
         return;
     }
     struct tm utc, local;
     gmtime_r(&now, &utc);
     localtime_r(&now, &local);
     lv_label_set_text_fmt(s_utc, STR_CLOCK_UTC_FMT, utc.tm_hour, utc.tm_min, utc.tm_sec);
-    lv_label_set_text_fmt(s_local, STR_CLOCK_LOCAL_FMT, local.tm_hour, local.tm_min,
-                          weekdays[local.tm_wday % 7], local.tm_mday, local.tm_mon + 1,
-                          local.tm_year + 1900);
+    lv_label_set_text_fmt(s_local, STR_CLOCK_LOCAL_FMT, local.tm_hour, local.tm_min);
+    lv_label_set_text_fmt(s_date, STR_CLOCK_DATE_FMT, weekdays[local.tm_wday % 7], local.tm_mday,
+                          local.tm_mon + 1, local.tm_year + 1900);
     if (now / 60 != s_map_minute) {
         s_map_minute = now / 60;
         show_sun(&utc);
@@ -118,26 +130,38 @@ static void refresh(bool data)
     }
 }
 
-static lv_obj_t *centered(lv_obj_t *parent, const lv_font_t *font, int y)
+static lv_obj_t *text(lv_obj_t *parent, int x, int y, lv_color_t color)
 {
     lv_obj_t *label = lv_label_create(parent);
     lv_label_set_text(label, "");
-    lv_obj_set_style_text_font(label, font, 0);
-    lv_obj_align(label, LV_ALIGN_TOP_MID, 0, y);
+    lv_obj_set_pos(label, x, y);
+    lv_obj_set_style_text_font(label, UI_FONT_SMALL, 0);
+    lv_obj_set_style_text_color(label, color, 0);
     return label;
 }
 
+// 56 px of text above the 160 px map.
 static void create(lv_obj_t *body)
 {
-    s_utc = centered(body, UI_FONT_HUGE, 0);
-    lv_obj_t *unit = lv_label_create(body);
+    s_utc = lv_label_create(body);
+    lv_label_set_text(s_utc, "");
+    lv_obj_set_style_text_font(s_utc, UI_FONT_HUGE, 0);
+    lv_obj_set_pos(s_utc, 6, -8);
+
+    lv_obj_t *unit = text(body, 222, 2, UI_COLOR_ACCENT);
     lv_label_set_text(unit, STR_CLOCK_UTC);
-    lv_obj_set_style_text_font(unit, UI_FONT_SMALL, 0);
-    lv_obj_set_style_text_color(unit, UI_COLOR_ACCENT, 0);
-    lv_obj_align(unit, LV_ALIGN_TOP_RIGHT, -16, 30);
-    s_local = centered(body, UI_FONT_SMALL, 52);
-    lv_obj_set_style_text_color(s_local, UI_COLOR_MUTED, 0);
-    s_sun = centered(body, UI_FONT_SMALL, 68);
+    s_locator = text(body, 218, 42, UI_COLOR_MUTED);
+    lv_label_set_text(s_locator, tabs_settings()->locator);
+
+    lv_obj_t *sunrise = ui_icon(body, &icon_sunrise, UI_COLOR_SUN);
+    lv_obj_set_pos(sunrise, 254, 2);
+    s_rise = text(body, 274, 4, UI_COLOR_TEXT);
+    lv_obj_t *sunset = ui_icon(body, &icon_sunset, UI_COLOR_FAIR);
+    lv_obj_set_pos(sunset, 254, 19);
+    s_set = text(body, 274, 21, UI_COLOR_TEXT);
+
+    s_local = text(body, 8, 42, UI_COLOR_TEXT);
+    s_date = text(body, 90, 42, UI_COLOR_MUTED);
 
     s_located = calc_locator(tabs_settings()->locator, &s_lat, &s_lon);
     s_map_minute = -1;
@@ -148,7 +172,7 @@ static void create(lv_obj_t *body)
         s_map = lv_canvas_create(body);
         lv_canvas_set_buffer(s_map, s_pixels, WORLDMAP_WIDTH, WORLDMAP_HEIGHT,
                              LV_COLOR_FORMAT_RGB565);
-        lv_obj_align(s_map, LV_ALIGN_BOTTOM_MID, 0, -1);
+        lv_obj_align(s_map, LV_ALIGN_BOTTOM_MID, 0, 0);
         draw_map(0, false);
     }
 }

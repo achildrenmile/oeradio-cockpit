@@ -1,5 +1,6 @@
 #include "ui.h"
 
+#include "branding.h"
 #include "esp_app_desc.h"
 #include "net.h"
 #include "pages.h"
@@ -109,27 +110,27 @@ static void splash_create(void)
     settings_store_get(&settings);
 
     s_screen = lv_obj_create(NULL);
+    lv_obj_remove_flag(s_screen, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_style_bg_color(s_screen, UI_COLOR_BG, 0);
-    lv_obj_set_flex_flow(s_screen, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(s_screen, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
-                          LV_FLEX_ALIGN_CENTER);
+    branding_splash(s_screen);
 
-    lv_obj_t *name = lv_label_create(s_screen);
-    lv_label_set_text(name, STR_SPLASH_NAME);
-    lv_obj_set_style_text_font(name, UI_FONT_HUGE, 0);
-    lv_obj_set_style_text_color(name, UI_COLOR_ACCENT, 0);
     lv_obj_t *product = lv_label_create(s_screen);
     lv_label_set_text(product, STR_SPLASH_PRODUCT);
     lv_obj_set_style_text_font(product, UI_FONT_LARGE, 0);
-    lv_obj_t *version = lv_label_create(s_screen);
-    lv_label_set_text(version, esp_app_get_description()->version);
-    lv_obj_set_style_text_color(version, UI_COLOR_MUTED, 0);
+    lv_obj_set_style_text_color(product, UI_COLOR_ACCENT, 0);
+    lv_obj_align(product, LV_ALIGN_TOP_MID, 0, 140);
     lv_obj_t *greeting = lv_label_create(s_screen);
     if (settings.callsign[0]) {
         lv_label_set_text_fmt(greeting, STR_SPLASH_73_FMT, settings.callsign);
     } else {
         lv_label_set_text(greeting, STR_SPLASH_73);
     }
+    lv_obj_align(greeting, LV_ALIGN_TOP_MID, 0, 180);
+    lv_obj_t *version = lv_label_create(s_screen);
+    lv_label_set_text(version, esp_app_get_description()->version);
+    lv_obj_set_style_text_font(version, UI_FONT_SMALL, 0);
+    lv_obj_set_style_text_color(version, UI_COLOR_MUTED, 0);
+    lv_obj_align(version, LV_ALIGN_BOTTOM_MID, 0, -8);
     lv_screen_load(s_screen);
 }
 

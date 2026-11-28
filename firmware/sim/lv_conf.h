@@ -4,10 +4,8 @@
 
 #define LV_COLOR_DEPTH 16
 #define LV_USE_STDLIB_MALLOC LV_STDLIB_CLIB
-#define LV_FONT_MONTSERRAT_12 1
+// Default font of LVGL and fallback of the project fonts for LV_SYMBOL_*.
 #define LV_FONT_MONTSERRAT_14 1
-#define LV_FONT_MONTSERRAT_28 1
-#define LV_FONT_MONTSERRAT_48 1
 #define LV_USE_QRCODE 1
 #define LV_BUILD_EXAMPLES 0
 

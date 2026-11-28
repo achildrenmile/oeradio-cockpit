@@ -13,7 +13,9 @@ static void draw(lv_event_t *event)
     const int row = (int)base->id1;
     lv_draw_fill_dsc_t *fill = lv_draw_task_get_fill_dsc(task);
     if (fill) {
-        fill->color = row == list->selected ? UI_COLOR_SURFACE : UI_COLOR_BG;
+        fill->color = row == list->selected ? UI_COLOR_SURFACE_HI
+                      : row % 2             ? UI_COLOR_SURFACE
+                                            : UI_COLOR_BG;
         fill->opa = LV_OPA_COVER;
     }
     lv_draw_label_dsc_t *label = lv_draw_task_get_label_dsc(task);

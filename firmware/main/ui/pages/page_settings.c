@@ -1,12 +1,14 @@
 // Settings tab, station, filter, display and advanced pages, and the first two wizard steps.
 #include <string.h>
 
+#include "assets/icons.h"
 #include "net.h"
 #include "pages.h"
 #include "settings_store.h"
 #include "strings_de.h"
 #include "tabs.h"
 #include "text.h"
+#include "theme.h"
 #include "ui.h"
 
 // Only one page exists at a time, so they share the working copy and the widgets.
@@ -45,10 +47,20 @@ static void input_value(lv_obj_t *input, char *out, size_t size)
 
 // ---- settings tab
 
-static void menu_button(lv_obj_t *parent, const char *text, page_t page)
+// A tile with an icon, two per row.
+static void menu_button(lv_obj_t *parent, const lv_image_dsc_t *icon, const char *text,
+                        page_t page)
 {
-    lv_obj_t *button = ui_button(parent, text, go, (void *)(uintptr_t)page);
-    lv_obj_set_width(button, LV_PCT(100));
+    lv_obj_t *button = lv_button_create(parent);
+    lv_obj_add_event_cb(button, go, LV_EVENT_CLICKED, (void *)(uintptr_t)page);
+    lv_obj_set_size(button, 148, 60);
+    lv_obj_set_flex_flow(button, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(button, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
+                          LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_row(button, 4, 0);
+    ui_icon(button, icon, UI_COLOR_ACCENT);
+    lv_obj_t *label = lv_label_create(button);
+    lv_label_set_text(label, text);
     tabs_add_focus(button);
 }
 
@@ -56,15 +68,16 @@ static void create_menu(lv_obj_t *body)
 {
     lv_obj_add_flag(body, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_scroll_dir(body, LV_DIR_VER);
-    lv_obj_set_flex_flow(body, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_flow(body, LV_FLEX_FLOW_ROW_WRAP);
     lv_obj_set_style_pad_all(body, 8, 0);
-    lv_obj_set_style_pad_row(body, 6, 0);
-    menu_button(body, STR_MENU_STATION, PAGE_STATION);
-    menu_button(body, STR_MENU_WIFI, PAGE_WIFI);
-    menu_button(body, STR_MENU_FILTER, PAGE_FILTER);
-    menu_button(body, STR_MENU_DISPLAY, PAGE_DISPLAY);
-    menu_button(body, STR_MENU_ADVANCED, PAGE_ADVANCED);
-    menu_button(body, STR_MENU_HWTEST, PAGE_HWTEST);
+    lv_obj_set_style_pad_row(body, 8, 0);
+    lv_obj_set_style_pad_column(body, 8, 0);
+    menu_button(body, &icon_menu_station, STR_MENU_STATION, PAGE_STATION);
+    menu_button(body, &icon_menu_wifi, STR_MENU_WIFI, PAGE_WIFI);
+    menu_button(body, &icon_menu_filter, STR_MENU_FILTER, PAGE_FILTER);
+    menu_button(body, &icon_menu_display, STR_MENU_DISPLAY, PAGE_DISPLAY);
+    menu_button(body, &icon_menu_advanced, STR_MENU_ADVANCED, PAGE_ADVANCED);
+    menu_button(body, &icon_menu_hwtest, STR_MENU_HWTEST, PAGE_HWTEST);
 }
 
 const tab_t tab_settings = {
@@ -191,6 +204,7 @@ static void save_filter(lv_event_t *event)
 
 void page_filter_create(lv_obj_t *content)
 {
+    lv_obj_set_style_text_font(content, UI_FONT_SMALL, 0);  // 19 boxes on one page
     settings_store_get(&s_settings);
     ui_label(content, STR_FILTER_BANDS);
     lv_obj_t *bands = ui_row(content);

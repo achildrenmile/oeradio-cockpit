@@ -90,12 +90,16 @@ static void test_filter(void)
 static void test_displayable(void)
 {
     char out[32];
-    calc_displayable(out, sizeof(out), "K\xc3\xa4rnten \xc3\x9c\xc3\x9f\xe2\x80\xa6");
-    CHECK(strcmp(out, "Kaernten Uess...") == 0);
+    // Umlauts, sharp s, degree and typographic punctuation have glyphs and stay.
+    const char *const kept = "K\xc3\xa4rnten \xc3\x9f \xc2\xb0 \xe2\x80\xa6 \xe2\x82\xac";
+    calc_displayable(out, sizeof(out), kept);
+    CHECK(strcmp(out, kept) == 0);
     calc_displayable(out, sizeof(out), "a\xf0\x9f\x93\xa1z");  // emoji
     CHECK(strcmp(out, "a?z") == 0);
+    calc_displayable(out, sizeof(out), "a\tb\xc3z\x80");  // control, truncated, stray byte
+    CHECK(strcmp(out, "a b?z?") == 0);
     char small[3];
-    calc_displayable(small, sizeof(small), "a\xc3\xbc");
+    calc_displayable(small, sizeof(small), "a\xc3\xbc");  // never splits a character
     CHECK(strcmp(small, "a") == 0);
 }
 

@@ -50,6 +50,10 @@ void page_detail_create(lv_obj_t *content)
     lv_obj_t *title = ui_label(content, s_title);
     lv_obj_set_style_text_color(title, UI_COLOR_ACCENT, 0);
     if (s_body[0]) {
+        lv_obj_set_style_text_font(content, UI_FONT_SMALL, 0);
+        lv_obj_set_style_text_font(title, UI_FONT_NORMAL, 0);
+    }
+    if (s_body[0]) {
         ui_label(content, s_body);
     }
     if (s_url[0]) {

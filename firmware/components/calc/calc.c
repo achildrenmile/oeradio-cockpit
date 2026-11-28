@@ -192,48 +192,50 @@ bool calc_spot_visible(uint16_t band_mask, uint8_t mode_mask, const char *prefix
     return !prefixes[0] || prefix_selected(prefixes, callsign);
 }
 
+// Code point of the UTF-8 sequence at "in", its length in "length". Broken input yields 0.
+static uint32_t decode(const char *in, size_t *length)
+{
+    const unsigned char lead = (unsigned char)in[0];
+    const size_t expected = lead < 0x80             ? 1
+                            : (lead & 0xE0) == 0xC0 ? 2
+                            : (lead & 0xF0) == 0xE0 ? 3
+                            : (lead & 0xF8) == 0xF0 ? 4
+                                                    : 0;
+    uint32_t code = expected == 1 ? lead : lead & (0x7F >> expected);
+    size_t i = 1;
+    while (i < expected && ((unsigned char)in[i] & 0xC0) == 0x80) {
+        code = (code << 6) | ((unsigned char)in[i] & 0x3F);
+        i++;
+    }
+    *length = i;
+    return i == expected ? code : 0;
+}
+
+// The glyphs of the fonts, see assets/tools/build_assets.py.
+static bool has_glyph(uint32_t code)
+{
+    return (code >= 0x20 && code <= 0x7E) || (code >= 0xA0 && code <= 0xFF) || code == '\n' ||
+           code == 0x2013 || code == 0x2014 || (code >= 0x2018 && code <= 0x201A) ||
+           (code >= 0x201C && code <= 0x201E) || code == 0x2022 || code == 0x2026 ||
+           code == 0x20AC;
+}
+
 void calc_displayable(char *out, size_t size, const char *in)
 {
-    static const struct {
-        const char *from, *to;
-    } replacements[] = {
-        {"\xc3\xa4", "ae"}, {"\xc3\xb6", "oe"}, {"\xc3\xbc", "ue"}, {"\xc3\x84", "Ae"},
-        {"\xc3\x96", "Oe"}, {"\xc3\x9c", "Ue"}, {"\xc3\x9f", "ss"}, {"\xe2\x80\xa6", "..."},
-        {"\xe2\x80\x93", "-"}, {"\xe2\x80\x94", "-"}, {"\xe2\x80\x9e", "\""},
-        {"\xe2\x80\x9c", "\""}, {"\xe2\x80\x9d", "\""}, {"\xe2\x80\x99", "'"},
-    };
     size_t used = 0;
     if (!size) {
         return;
     }
     while (*in) {
-        const char *piece = NULL;
         size_t consumed = 1;
-        size_t length = 1;
-        if ((unsigned char)*in < 0x80) {
-            piece = in;
-        } else {
-            for (size_t i = 0; i < sizeof(replacements) / sizeof(replacements[0]); i++) {
-                const size_t n = strlen(replacements[i].from);
-                if (strncmp(in, replacements[i].from, n) == 0) {
-                    piece = replacements[i].to;
-                    length = strlen(piece);
-                    consumed = n;
-                    break;
-                }
-            }
-            if (!piece) {
-                // Any other character: one "?" for the whole sequence.
-                piece = "?";
-                while (((unsigned char)in[consumed] & 0xC0) == 0x80) {
-                    consumed++;
-                }
-            }
-        }
+        const uint32_t code = decode(in, &consumed);
+        const bool known = has_glyph(code);
+        const size_t length = known ? consumed : 1;
+        const char *replacement = *in == '\t' || *in == '\r' ? " " : "?";
         if (used + length >= size) {
             break;
         }
-        memcpy(out + used, piece, length);
+        memcpy(out + used, known ? in : replacement, length);
         used += length;
         in += consumed;
     }

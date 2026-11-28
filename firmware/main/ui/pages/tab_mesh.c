@@ -68,13 +68,16 @@ static void move(int delta)
 
 static lv_obj_t *counter(lv_obj_t *parent, const char *caption)
 {
-    lv_obj_t *box = ui_column(parent);
-    lv_obj_set_width(box, 140);
+    lv_obj_t *box = ui_card(parent, 0, 0, 144, LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(box, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_hor(box, 10, 0);
+    lv_obj_set_style_pad_ver(box, 4, 0);
     lv_obj_t *value = ui_label(box, STR_NONE);
     lv_obj_set_style_text_font(value, UI_FONT_LARGE, 0);
     lv_obj_set_style_text_color(value, UI_COLOR_ACCENT, 0);
     lv_obj_t *label = ui_label(box, caption);
     lv_obj_set_style_text_font(label, UI_FONT_SMALL, 0);
+    lv_obj_set_style_text_color(label, UI_COLOR_MUTED, 0);
     return value;
 }
 

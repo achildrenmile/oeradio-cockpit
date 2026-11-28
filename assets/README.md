@@ -1,11 +1,42 @@
 # Assets
 
-Hier entstehen die Branding-Bausteine für die Firmware: Farbpalette, Fonts, Icons, Boot-Splash und Weltkarte.
-Die Lizenz steht in [`LICENSE-ASSETS.md`](../LICENSE-ASSETS.md), Fonts von Dritten behalten ihre eigene Lizenz.
-Der Inhalt folgt in [Phase 08](../prompts/08-branding.md). Vorhanden ist bisher die Landmaske der
-Graulinien-Karte (Herkunft: [`ATTRIBUTION.md`](ATTRIBUTION.md)). Neu erzeugen:
+Quellen und Werkzeuge für das Erscheinungsbild der Firmware. Die Lizenz steht in
+[`LICENSE-ASSETS.md`](../LICENSE-ASSETS.md), die Herkunft jeder Datei in
+[`ATTRIBUTION.md`](ATTRIBUTION.md). Fonts und Icons von Dritten behalten ihre eigene Lizenz.
+
+| Quelle | Erzeugt (nicht von Hand ändern) |
+|---|---|
+| `palette.json` | `firmware/main/ui/palette.h` |
+| Inter (im Container geladen) | `firmware/main/ui/fonts/` |
+| Lucide (im Container installiert) | `firmware/main/ui/assets/icons.h` |
+| `source/oeradio-logo.png` | `firmware/main/ui/assets/brand_oeradio.h` (Boot-Splash, Logo der Statusleiste) |
+| Natural Earth (im Container geladen) | `firmware/main/ui/assets/worldmap.h` |
+
+## Neu bauen
 
 ```sh
-curl -fLO https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_110m_land.geojson
-python3 assets/tools/make_worldmap.py ne_110m_land.geojson firmware/main/ui/assets/worldmap.h
+assets/build.sh
 ```
+
+Braucht nur Docker. Der erste Lauf baut das Werkzeug-Image aus `tools/Dockerfile` (Basis-Image,
+Pakete aus npm und PyPI sowie Downloads sind versioniert, Downloads per Prüfsumme gesichert). Die
+Erzeugung selbst läuft ohne Netz und liefert bei gleichen Quellen identische Dateien.
+Die erzeugten Dateien sind eingecheckt, ein Firmware-Build braucht die Werkzeuge also nicht.
+
+## Farben
+
+`palette.json` führt unter `contrast` die Text-Hintergrund-Paare mit ihrem Mindestkontrast
+(WCAG AA, 4,5:1). Unterschreitet ein Paar den Wert, bricht der Build ab.
+
+## Schriften
+
+Größen 12, 16, 24 und 48 px mit ASCII, Latin-1 (Umlaute, ß, °) und typografischen Satzzeichen.
+Andere Zeichen (z. B. Emoji in Mesh-Nachrichten) zeigt die Firmware als „?“. Die Liste steht in
+`tools/build_assets.py` und muss zu `calc_displayable()` passen.
+
+## Eigenes Branding
+
+Der Name „oeradio.at“ und das Logo sind Kennzeichen. Forks, die Geräte verteilen, bauen mit
+`BRANDING=generic` (siehe [`firmware/README.md`](../firmware/README.md#branding)) oder ersetzen
+`source/oeradio-logo.png` durch eigene Grafik. Der Ausschnitt für das kleine Logo (nur das Radio,
+ohne Schriftzug) ist in `tools/build_assets.py` auf die oeradio.at-Datei abgestimmt.

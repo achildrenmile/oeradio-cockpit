@@ -5,12 +5,13 @@ Source: Natural Earth 1:110m land (public domain),
 https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_110m_land.geojson
 
 Usage: make_worldmap.py ne_110m_land.geojson firmware/main/ui/assets/worldmap.h
+(assets/build.sh does this). The bit layout matches LV_COLOR_FORMAT_A1.
 """
 
 import json
 import sys
 
-WIDTH, HEIGHT = 272, 136  # equirectangular, 2:1
+WIDTH, HEIGHT = 320, 160  # equirectangular, 2:1, full display width
 
 
 def rings(geometry):

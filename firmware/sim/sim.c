@@ -325,8 +325,18 @@ int main(int argc, char **argv)
     swipe(40, 280);
     CHECK(ui_tab() == TAB_NEWS);
     key('s');
-    tap(160, 80);  // "WLAN"
+    tap(238, 60);  // "WLAN"
     CHECK(ui_page() == PAGE_WIFI);
+    shot("11-wifi");
+    ui_show(PAGE_STATION);
+    run(400);
+    shot("12-station");
+    ui_show(PAGE_DISPLAY);
+    run(400);
+    shot("13-display");
+    ui_show(PAGE_HWTEST);
+    run(400);
+    shot("14-hwtest");
     ui_show(PAGE_MAIN);
     run(400);
     key('4');

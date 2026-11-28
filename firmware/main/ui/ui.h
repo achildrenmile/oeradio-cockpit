@@ -7,7 +7,7 @@
 #include "board.h"
 #include "lvgl.h"
 
-#define UI_BAR_HEIGHT 20
+#define UI_BAR_HEIGHT 24
 #define UI_WIDTH 320
 #define UI_CONTENT_HEIGHT (240 - UI_BAR_HEIGHT)
 

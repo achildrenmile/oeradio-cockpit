@@ -1,0 +1,41 @@
+{
+  "comment": "Dark theme of oeradio.at. 'contrast' lists text/background pairs and the WCAG ratio each must reach.",
+  "colors": {
+    "bg": "#0a0f0a",
+    "header": "#050805",
+    "surface": "#101810",
+    "surface_hi": "#1e2e1e",
+    "text": "#f1f5f9",
+    "muted": "#a3c2a3",
+    "accent": "#4ade80",
+    "accent_contrast": "#052e12",
+    "good": "#22c55e",
+    "fair": "#f59e0b",
+    "poor": "#f87171",
+    "sea": "#0e2a3f",
+    "land": "#3d8554",
+    "sun": "#fde047"
+  },
+  "contrast": [
+    ["text", "bg", 4.5],
+    ["text", "surface", 4.5],
+    ["text", "surface_hi", 4.5],
+    ["text", "header", 4.5],
+    ["muted", "bg", 4.5],
+    ["muted", "surface", 4.5],
+    ["muted", "header", 4.5],
+    ["accent", "bg", 4.5],
+    ["accent", "surface_hi", 4.5],
+    ["accent", "header", 4.5],
+    ["fair", "bg", 4.5],
+    ["fair", "surface_hi", 4.5],
+    ["fair", "header", 4.5],
+    ["poor", "bg", 4.5],
+    ["poor", "header", 4.5],
+    ["good", "header", 4.5],
+    ["accent_contrast", "accent", 4.5],
+    ["accent_contrast", "good", 4.5],
+    ["accent_contrast", "fair", 4.5],
+    ["accent_contrast", "poor", 4.5]
+  ]
+}

@@ -1,7 +1,7 @@
 # Screenshots
 
 Gerendert vom UI-Simulator ([`firmware/sim/`](../../firmware/sim/)) mit festen Demo-Daten und
-erfundenen Rufzeichen, nicht von echter Hardware. Branding und Schriften sind Platzhalter bis Phase 08.
+erfundenen Rufzeichen, nicht von echter Hardware. Farben und Schärfe auf dem Display des T-Deck weichen ab.
 
 | Uhr | Band | POTA |
 |---|---|---|
@@ -14,5 +14,7 @@ erfundenen Rufzeichen, nicht von echter Hardware. Branding und Schriften sind Pl
 | ![POTA-Detail](03-pota-detail.png) | ![DX-Detail](04-dx-detail.png) | ![QR](06-news-qr.png) |
 | **Boot-Splash** | **Alte Daten, keine Verbindung** | **Server offline** |
 | ![Splash](00-splash.png) | ![Alt](08-stale.png) | ![Offline](08-offline.png) |
-| **DX gefiltert (20 m)** | | |
-| ![Gefiltert](04-dx-filtered.png) | | |
+| **DX gefiltert (20 m)** | **WLAN** | **Station** |
+| ![Gefiltert](04-dx-filtered.png) | ![WLAN](11-wifi.png) | ![Station](12-station.png) |
+| **Anzeige und Alarm** | **Hardwaretest** | |
+| ![Anzeige](13-display.png) | ![Test](14-hwtest.png) | |

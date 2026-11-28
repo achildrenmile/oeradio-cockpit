@@ -19,13 +19,17 @@ add_library(lvgl STATIC ${LVGL_SOURCES})
 target_include_directories(lvgl PUBLIC ${LVGL_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(lvgl PUBLIC LV_CONF_INCLUDE_SIMPLE)
 
-file(GLOB UI_SOURCES ${ROOT}/main/ui/*.c ${ROOT}/main/ui/pages/*.c)
+file(GLOB UI_SOURCES ${ROOT}/main/ui/*.c ${ROOT}/main/ui/pages/*.c ${ROOT}/main/ui/fonts/*.c)
 set(C ${ROOT}/components)
 add_executable(sim sim.c stubs.c ${UI_SOURCES}
     ${C}/calc/calc.c ${C}/store/parse.c ${C}/store/settings.c ${C}/store/text.c
     ${C}/board/board_math.c ${CJSON_DIR}/cJSON.c)
 target_include_directories(sim PRIVATE stubs ${ROOT}/main/ui ${C}/board ${C}/board/include
     ${C}/calc/include ${C}/store/include ${C}/net/include ${CJSON_DIR})
+set(BRANDING oeradio CACHE STRING "oeradio or generic")
+if(BRANDING STREQUAL "generic")
+    target_compile_definitions(sim PRIVATE CONFIG_COCKPIT_BRANDING_GENERIC=1)
+endif()
 target_compile_options(sim PRIVATE -Wall -Wextra -Wno-unused-parameter -g
     -fsanitize=address,undefined -fno-sanitize-recover=all)
 target_link_options(sim PRIVATE -fsanitize=address,undefined -Wl,--wrap=time)

@@ -1,7 +1,7 @@
 # Firmware
 
 ESP-IDF-Firmware für den LilyGO T-Deck v1 mit LVGL 9 (siehe [ADR 0004](../docs/adr/0004-esp-idf-lvgl-firmware.md)).
-Stand: alle sieben Seiten des MVP, mit Platzhalter-Branding bis [Phase 08](../prompts/08-branding.md).
+Stand: alle sieben Seiten des MVP im Erscheinungsbild von oeradio.at (Assets: [`assets/`](../assets/README.md)).
 [Screenshots](../docs/screenshots/README.md). Pins und Quellen: [`docs/hardware.md`](docs/hardware.md).
 
 ## Aufbau
@@ -13,10 +13,11 @@ Stand: alle sieben Seiten des MVP, mit Platzhalter-Branding bis [Phase 08](../pr
 | `components/net/` | WLAN, SNTP, MQTT |
 | `components/calc/` | Sonnenzeiten, Locator, Bänder, Datenalter, Filter |
 | `main/ui/` | Theme, Statusleiste und Seiten, Texte in `strings_de.h` |
+| `main/ui/fonts/`, `main/ui/assets/`, `main/ui/palette.h` | erzeugt durch `assets/build.sh` |
 | `test_host/` | Tests der hardwarefreien Teile |
 | `sim/` | UI-Simulator für den PC |
 
-Binärgröße (Stand Phase 07): App ca. 1,48 MiB, belegt 37 % eines OTA-Slots (4 MiB).
+Binärgröße (Stand Phase 08): App ca. 1,63 MiB, belegt 41 % eines OTA-Slots (4 MiB).
 
 ## Bedienung
 
@@ -27,7 +28,7 @@ Sieben Seiten: Uhr, Band, POTA, DX, Mesh, News, Einstellungen.
 | Seite wechseln | links/rechts | `1`–`7`, `s` für Einstellungen | wischen |
 | Liste bzw. Text scrollen | hoch/runter | – | wischen |
 | Detailansicht öffnen | Klick | Enter | Zeile antippen |
-| Detailansicht schließen | Klick auf „Zurueck“ | Backspace | „Zurueck“ |
+| Detailansicht schließen | Klick auf „Zurück“ | Backspace | „Zurück“ |
 
 In Formularen bewegt der Trackball den Fokus, die Tastatur schreibt ins markierte Feld, Enter
 bestätigt. Beim Helligkeitsregler: klicken, rollen, zum Verlassen lang drücken.
@@ -37,7 +38,11 @@ Betriebsarten, Rufzeichen-Präfixe) wirken auf POTA und DX; POTA-Spots aus Öste
 hervorgehoben. Der Alarm wird gespeichert, wirkt aber erst ab v0.2.
 
 Daten, die älter als das Dreifache ihres Intervalls sind, erscheinen gedimmt mit „Stand HH:MM UTC“.
-Die eingebauten Schriften kennen keine Umlaute, deshalb schreibt die Anzeige „ae“, „oe“, „ue“.
+Zeichen ohne Glyphe (z. B. Emoji) erscheinen als „?“.
+
+Die Statusleiste zeigt Logo und Rufzeichen, Seite, WLAN-Stärke, Server-Verbindung (Wolke, bei
+Unterbrechung mit Countdown), UTC-Zeit und Akku. Der Strich darunter zeigt die Position unter den
+sieben Seiten.
 
 ## Netz
 
@@ -68,6 +73,21 @@ Ohne Installation mit Docker (Image ca. 12 GB; die Build-Dateien gehören danach
 ```sh
 docker run --rm -v "$PWD:/project" -w /project espressif/idf:release-v5.5 idf.py set-target esp32s3 build
 ```
+
+## Branding
+
+Standard ist das Logo von oeradio.at. Ohne Logo (z. B. für Forks, siehe
+[`LICENSE-ASSETS.md`](../LICENSE-ASSETS.md)) entweder in `idf.py menuconfig` unter
+„oeradio-cockpit → Branding“ auf „generic“ stellen oder:
+
+```sh
+idf.py -B build-generic -DSDKCONFIG=build-generic/sdkconfig \
+  -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.generic" build
+```
+
+Der Simulator nimmt dafür `-DBRANDING=generic`.
+
+## Tests
 
 Host-Tests (Parser, Validierung, WLAN-Auswahl, Backoff; mit AddressSanitizer). Sie brauchen CMake
 und cJSON aus ESP-IDF (`IDF_PATH`) oder `-DCJSON_DIR=…`:
@@ -111,11 +131,11 @@ esptool.py --chip esp32s3 -p /dev/ttyACM0 write_flash --flash_mode dio --flash_s
 
 ## Prüfliste am Gerät
 
-- [ ] Hardwaretest (im Assistenten oder unter Einstellungen) sichtbar, richtig herum, nicht gespiegelt, Farben plausibel (dunkler Text auf hellem Grund)
+- [ ] Hardwaretest (im Assistenten oder unter Einstellungen) sichtbar, richtig herum, nicht gespiegelt, Farben plausibel (heller Text auf dunklem Grund, Akzent grün)
 - [ ] Touch: Koordinaten oben links nahe 0,0, unten rechts nahe 319,239
 - [ ] Tastatur: Zeichen erscheinen im Textfeld und bei „Taste“, Backspace löscht
 - [ ] Trackball: jede Richtung zählt den richtigen Zähler, Klick zählt einmal pro Druck
-- [ ] Trackball bewegt den Fokus zwischen Textfeld, Regler, Schalter und „Zurueck“
+- [ ] Trackball bewegt den Fokus zwischen Textfeld, Regler, Schalter und „Zurück“
 - [ ] Helligkeitsregler dimmt stufenweise ohne Flackern oder Ausfall
 - [ ] Schalter „Tastenlicht“ schaltet die Tastaturbeleuchtung
 - [ ] Akkuspannung plausibel (ca. 3,5–4,2 V ohne USB)
@@ -126,7 +146,7 @@ esptool.py --chip esp32s3 -p /dev/ttyACM0 write_flash --flash_mode dio --flash_s
 Gegen den lokalen Broker testen: siehe [`deploy/README.md`](../deploy/README.md#lokal-testen).
 
 - [ ] Assistent: Rufzeichen → Locator → WLAN → Uhr, nur mit Tastatur und Trackball
-- [ ] Statusleiste zeigt WLAN mit RSSI, MQTT, UTC-Zeit und Akku
+- [ ] Statusleiste zeigt WLAN-Stufe, Wolke, UTC-Zeit und Akku
 - [ ] Monitor zeigt für jedes Topic eine Zeile `store: <topic>: …`
 - [ ] Erstes WLAN abschalten: Gerät wechselt ins zweite gespeicherte Netz
 - [ ] Broker neu starten: „reconnect in … ms“ mit wachsenden, gestreuten Abständen, danach wieder Daten
@@ -141,6 +161,8 @@ Gegen den lokalen Broker testen: siehe [`deploy/README.md`](../deploy/README.md#
 - [ ] Komplett ohne Touch bedienbar; ein Trackball-Schubs blättert genau eine Seite
 - [ ] Trackball hoch/runter scrollt Listen kontrolliert (Empfindlichkeit passend)
 - [ ] Uhr-Seite: Zeiten und Tag-Nacht-Grenze plausibel
+- [ ] Schrift in 12 px gut lesbar, Farben und gedimmte alte Daten auf dem IPS-Display unterscheidbar
+- [ ] Boot-Splash ohne sichtbare Farbstufen oder Ränder um das Logo
 - [ ] QR-Code der News lässt sich mit dem Handy scannen
 - [ ] Antippen einer Zeile öffnet die richtige Detailansicht, Wischen öffnet nichts
 - [ ] Nach 30 min Seitenwechseln keine Neustarts, freier Speicher stabil

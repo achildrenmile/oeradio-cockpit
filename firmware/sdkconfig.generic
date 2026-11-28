@@ -1,0 +1,2 @@
+# Overlay for builds without the oeradio.at logo, see README.md
+CONFIG_COCKPIT_BRANDING_GENERIC=y

@@ -29,8 +29,8 @@ static lv_obj_t *traffic_light(lv_obj_t *parent, int x, int y)
     lv_obj_t *obj = label(parent, "", x, y, UI_FONT_SMALL);
     lv_obj_set_size(obj, 80, 16);
     lv_obj_set_style_text_align(obj, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_color(obj, lv_color_black(), 0);
-    lv_obj_set_style_radius(obj, 4, 0);
+    lv_obj_set_style_text_color(obj, UI_COLOR_ACCENT_CONTRAST, 0);
+    lv_obj_set_style_radius(obj, 8, 0);
     lv_obj_set_style_pad_top(obj, 1, 0);
     return obj;
 }
@@ -127,23 +127,27 @@ static void create(lv_obj_t *body)
     static const char *const names[] = {STR_BAND_SFI, STR_BAND_K, STR_BAND_A};
     lv_obj_t **const values[] = {&s_sfi, &s_k, &s_a};
     for (int i = 0; i < 3; i++) {
-        const int x = 16 + i * 108;
-        label(s_body, names[i], x, 2, UI_FONT_SMALL);
-        *values[i] = label(s_body, "", x, 16, UI_FONT_LARGE);
+        lv_obj_t *card = ui_card(s_body, 8 + i * 104, 6, 96, 46);
+        lv_obj_t *name = label(card, names[i], 8, 3, UI_FONT_SMALL);
+        lv_obj_set_style_text_color(name, UI_COLOR_MUTED, 0);
+        *values[i] = label(card, "", 8, 17, UI_FONT_LARGE);
     }
-    label(s_body, STR_BAND_HEADER, 16, 52, UI_FONT_SMALL);
-    label(s_body, STR_BAND_DAY, 140, 52, UI_FONT_SMALL);
-    label(s_body, STR_BAND_NIGHT, 232, 52, UI_FONT_SMALL);
+    const char *const headers[] = {STR_BAND_HEADER, STR_BAND_DAY, STR_BAND_NIGHT};
+    const int columns[] = {16, 140, 232};
+    for (int i = 0; i < 3; i++) {
+        lv_obj_t *head = label(s_body, headers[i], columns[i], 58, UI_FONT_SMALL);
+        lv_obj_set_style_text_color(head, UI_COLOR_MUTED, 0);
+    }
     for (int i = 0; i < ROWS; i++) {
-        const int y = 70 + i * 20;
+        const int y = 76 + i * 20;
         s_name[i] = label(s_body, "", 16, y + 1, UI_FONT_SMALL);
         s_day[i] = traffic_light(s_body, 112, y);
         s_night[i] = traffic_light(s_body, 212, y);
     }
-    s_small = label(s_body, "", 16, 154, UI_FONT_SMALL);
-    s_vhf = label(s_body, "", 16, 170, UI_FONT_SMALL);
+    s_small = label(s_body, "", 16, 162, UI_FONT_SMALL);
+    s_vhf = label(s_body, "", 16, 178, UI_FONT_SMALL);
     // HAMQSL asks to be credited.
-    lv_obj_t *source = label(s_body, STR_BAND_SOURCE, 16, 186, UI_FONT_SMALL);
+    lv_obj_t *source = label(s_body, STR_BAND_SOURCE, 16, 198, UI_FONT_SMALL);
     lv_obj_set_style_text_color(source, UI_COLOR_MUTED, 0);
 }
 

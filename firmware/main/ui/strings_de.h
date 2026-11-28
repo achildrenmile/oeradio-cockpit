@@ -1,11 +1,11 @@
 // All UI texts in one place, for later translation.
-// ASCII only until the project fonts with umlauts arrive (phase 08).
+// The fonts cover ASCII and Latin-1; LV_SYMBOL_* come from their fallback font.
 #pragma once
 
 // Status bar
-#define STR_BAR_SERVER_OFFLINE LV_SYMBOL_WARNING " Server offline"
-#define STR_BAR_UPDATE LV_SYMBOL_WARNING " Update empf."
-#define STR_BAR_RETRY_FMT LV_SYMBOL_CLOSE " %ds"
+#define STR_BAR_SERVER_OFFLINE "Server offline"
+#define STR_BAR_UPDATE "Update empf."
+#define STR_BAR_RETRY_FMT "%ds"
 #define STR_BAR_TIME_FMT "%02d:%02dz"
 #define STR_BAR_NO_TIME "--:--"
 
@@ -21,7 +21,6 @@
 #define STR_PAGE_HWTEST "Test"
 
 // Splash
-#define STR_SPLASH_NAME "oeradio.at"
 #define STR_SPLASH_PRODUCT "cockpit"
 #define STR_SPLASH_73_FMT "73 de %s"
 #define STR_SPLASH_73 "73"
@@ -29,8 +28,8 @@
 // Data pages
 #define STR_STALE_FMT LV_SYMBOL_WARNING " Stand %02d:%02d UTC"
 #define STR_WAITING "Warte auf Daten ..."
-#define STR_NOTHING_MATCHES "Keine Eintraege (Filter?)"
-#define STR_NO_ENTRIES "Keine Eintraege"
+#define STR_NOTHING_MATCHES "Keine Einträge (Filter?)"
+#define STR_NO_ENTRIES "Keine Einträge"
 #define STR_NONE "-"
 
 #define STR_BAND_SFI "SFI"
@@ -57,43 +56,44 @@
 #define STR_MESH_TOP "Top-Repeater"
 
 // Common
-#define STR_BACK "Zurueck"
+#define STR_BACK "Zurück"
 #define STR_NEXT "Weiter"
 #define STR_SAVE "Speichern"
 #define STR_SAVE_FAILED "Speichern fehlgeschlagen"
 
 // Clock
 #define STR_CLOCK_UTC_FMT "%02d:%02d:%02d"
-#define STR_CLOCK_LOCAL_FMT "Lokal %02d:%02d   %s %02d.%02d.%04d"
+#define STR_CLOCK_LOCAL_FMT "Lokal %02d:%02d"
+#define STR_CLOCK_DATE_FMT "%s %02d.%02d.%04d"
 #define STR_CLOCK_UTC "UTC"
 #define STR_CLOCK_WEEKDAYS {"So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"}
-#define STR_CLOCK_SUN_FMT "%s   Aufgang %02d:%02dz   Untergang %02d:%02dz"
-#define STR_CLOCK_POLAR_DAY_FMT "%s   Sonne geht nicht unter"
-#define STR_CLOCK_POLAR_NIGHT_FMT "%s   Sonne geht nicht auf"
+#define STR_CLOCK_SUN_FMT "%02d:%02dz"
+#define STR_CLOCK_POLAR_DAY "Polartag"
+#define STR_CLOCK_POLAR_NIGHT "Polarnacht"
 #define STR_CLOCK_WAITING "Warte auf Zeit ..."
 
 // Settings
-#define STR_MENU_STATION "Rufzeichen und Locator"
+#define STR_MENU_STATION "Station"
 #define STR_MENU_WIFI "WLAN"
 #define STR_MENU_FILTER "Filter"
-#define STR_MENU_DISPLAY "Anzeige und Alarm"
+#define STR_MENU_DISPLAY "Anzeige"
 #define STR_MENU_ADVANCED "Erweitert"
-#define STR_MENU_HWTEST "Hardwaretest"
+#define STR_MENU_HWTEST "Test"
 #define STR_CALLSIGN "Rufzeichen"
 #define STR_LOCATOR "Locator (6-stellig)"
-#define STR_BAD_CALLSIGN "Ungueltiges Rufzeichen"
-#define STR_BAD_LOCATOR "Ungueltiger Locator, z. B. JN66ur"
+#define STR_BAD_CALLSIGN "Ungültiges Rufzeichen"
+#define STR_BAD_LOCATOR "Ungültiger Locator, z. B. JN66ur"
 #define STR_WIZARD_CALLSIGN "Willkommen! Dein Rufzeichen:"
 #define STR_WIZARD_LOCATOR "Dein Standort:"
-#define STR_FILTER_BANDS "Baender (keines = alle)"
+#define STR_FILTER_BANDS "Bänder (keines = alle)"
 #define STR_FILTER_MODES "Betriebsarten (keine = alle)"
-#define STR_FILTER_PREFIXES "Laender-Praefixe, z. B. OE,DL"
+#define STR_FILTER_PREFIXES "Länder-Präfixe, z. B. OE,DL"
 #define STR_BAD_PREFIXES "Nur Buchstaben, Ziffern und Komma"
-#define STR_BRIGHTNESS "Helligkeit (klicken, rollen, lang druecken)"
+#define STR_BRIGHTNESS "Helligkeit (klicken, rollen, lang drücken)"
 #define STR_ALARM "Alarm"
 #define STR_TIMEZONE "Zeitzone (POSIX)"
 #define STR_BROKER "Broker-Adresse"
-#define STR_BAD_TIMEZONE "Ungueltige Zeitzone"
+#define STR_BAD_TIMEZONE "Ungültige Zeitzone"
 #define STR_BAD_BROKER "Adresse mit wss://, ws://, mqtts:// oder mqtt://"
 
 // Wi-Fi
@@ -105,11 +105,11 @@
 #define STR_WIFI_AP_FMT "%s  (%d dBm%s)"
 #define STR_WIFI_OPEN ", offen"
 #define STR_WIFI_RAISE "Nach oben"
-#define STR_WIFI_DELETE "Loeschen"
-#define STR_WIFI_PASSWORD_FMT "Passwort fuer %s"
+#define STR_WIFI_DELETE "Löschen"
+#define STR_WIFI_PASSWORD_FMT "Passwort für %s"
 #define STR_WIFI_SHOW_PASSWORD "anzeigen"
 #define STR_WIFI_BAD_PASSWORD "Passwort: leer oder 8 bis 63 Zeichen"
-#define STR_WIFI_FULL "Liste voll, erst ein Netz loeschen"
+#define STR_WIFI_FULL "Liste voll, erst ein Netz löschen"
 
 // Hardware test
 #define STR_TOUCH_FMT "Touch: %d, %d"
