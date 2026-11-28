@@ -25,6 +25,11 @@ esp_err_t board_init(board_t *board);
 bool board_lvgl_lock(uint32_t timeout_ms);
 void board_lvgl_unlock(void);
 
+// Called from the LVGL task with trackball steps (right and down are positive).
+// If it returns false, the steps move the focus as an LVGL encoder.
+typedef bool (*board_nav_handler_t)(int dx, int dy);
+void board_set_nav_handler(board_nav_handler_t handler);
+
 void board_backlight_set(uint8_t percent);
 esp_err_t board_keyboard_backlight_set(uint8_t duty);
 

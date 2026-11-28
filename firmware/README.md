@@ -1,8 +1,8 @@
 # Firmware
 
 ESP-IDF-Firmware für den LilyGO T-Deck v1 mit LVGL 9 (siehe [ADR 0004](../docs/adr/0004-esp-idf-lvgl-firmware.md)).
-Stand: WLAN, Zeit, MQTT, Datenspeicher und Einstellungen am Gerät. Die Datenseiten folgen in
-[Phase 07](../prompts/07-firmware-ui.md). Pins und Quellen: [`docs/hardware.md`](docs/hardware.md).
+Stand: alle sieben Seiten des MVP, mit Platzhalter-Branding bis [Phase 08](../prompts/08-branding.md).
+[Screenshots](../docs/screenshots/README.md). Pins und Quellen: [`docs/hardware.md`](docs/hardware.md).
 
 ## Aufbau
 
@@ -11,19 +11,33 @@ Stand: WLAN, Zeit, MQTT, Datenspeicher und Einstellungen am Gerät. Die Datensei
 | `components/board/` | Display, Touch, Tastatur, Trackball, Backlight, Akku |
 | `components/store/` | Einstellungen (NVS), JSON-Parser, thread-sicherer Datenspeicher |
 | `components/net/` | WLAN, SNTP, MQTT |
-| `main/ui/` | Statusleiste und Seiten |
+| `components/calc/` | Sonnenzeiten, Locator, Bänder, Datenalter, Filter |
+| `main/ui/` | Theme, Statusleiste und Seiten, Texte in `strings_de.h` |
 | `test_host/` | Tests der hardwarefreien Teile |
+| `sim/` | UI-Simulator für den PC |
 
-Binärgröße (Stand Phase 06): App ca. 1,34 MiB, belegt 34 % eines OTA-Slots (4 MiB).
+Binärgröße (Stand Phase 07): App ca. 1,48 MiB, belegt 37 % eines OTA-Slots (4 MiB).
 
 ## Bedienung
 
-Trackball bewegt den Fokus, Klick wählt aus, die Tastatur schreibt ins markierte Feld, Enter bestätigt.
-Touch geht überall, ist aber nicht nötig. Beim Helligkeitsregler: klicken, rollen, zum Verlassen lang drücken.
+Sieben Seiten: Uhr, Band, POTA, DX, Mesh, News, Einstellungen.
 
-Beim ersten Start fragt ein Assistent Rufzeichen, Locator und WLAN ab. Alles Weitere unter
-„Einstellungen“: WLAN, Filter, Anzeige und Alarm, Erweitert (Zeitzone, Broker), Hardwaretest.
-Filter und Alarm werden gespeichert, wirken aber erst ab Phase 07 bzw. v0.2.
+| Aktion | Trackball | Tastatur | Touch |
+|---|---|---|---|
+| Seite wechseln | links/rechts | `1`–`7`, `s` für Einstellungen | wischen |
+| Liste bzw. Text scrollen | hoch/runter | – | wischen |
+| Detailansicht öffnen | Klick | Enter | Zeile antippen |
+| Detailansicht schließen | Klick auf „Zurueck“ | Backspace | „Zurueck“ |
+
+In Formularen bewegt der Trackball den Fokus, die Tastatur schreibt ins markierte Feld, Enter
+bestätigt. Beim Helligkeitsregler: klicken, rollen, zum Verlassen lang drücken.
+
+Beim ersten Start fragt ein Assistent Rufzeichen, Locator und WLAN ab. Die Filter (Bänder,
+Betriebsarten, Rufzeichen-Präfixe) wirken auf POTA und DX; POTA-Spots aus Österreich sind
+hervorgehoben. Der Alarm wird gespeichert, wirkt aber erst ab v0.2.
+
+Daten, die älter als das Dreifache ihres Intervalls sind, erscheinen gedimmt mit „Stand HH:MM UTC“.
+Die eingebauten Schriften kennen keine Umlaute, deshalb schreibt die Anzeige „ae“, „oe“, „ue“.
 
 ## Netz
 
@@ -63,6 +77,18 @@ cmake -S test_host -B /tmp/host && cmake --build /tmp/host && ctest --test-dir /
 ```
 
 Die Beispiel-Payloads liest der Test direkt aus [`docs/mqtt-topics.md`](../docs/mqtt-topics.md).
+
+## UI-Simulator
+
+Baut die echten UI-Quellen gegen LVGL für den PC, bedient sie mit Tasten, Trackball und Touch,
+prüft die Navigation und schreibt Screenshots. Hardware und Netz sind durch Attrappen ersetzt.
+Er braucht `managed_components/` (nach `idf.py build`) und cJSON aus `IDF_PATH`:
+
+```sh
+cmake -S sim -B /tmp/sim && cmake --build /tmp/sim -j8
+mkdir -p /tmp/shots && ASAN_OPTIONS=detect_leaks=0 /tmp/sim/sim sim/data /tmp/shots
+python3 sim/screenshots.py /tmp/shots ../docs/screenshots
+```
 
 ## Flashen
 
@@ -108,3 +134,13 @@ Gegen den lokalen Broker testen: siehe [`deploy/README.md`](../deploy/README.md#
 - [ ] Einstellungen überstehen einen Neustart
 - [ ] Keine Neustarts, keine Bildstörungen während WLAN und TLS aktiv sind
 - [ ] Gegen `wss://mqtt.oeradio.at` (sobald der Tunnel steht): über 30 min stabil
+
+### Seiten
+
+- [ ] Alle sieben Seiten mit Demo-Daten, Wischen ohne sichtbares Ruckeln
+- [ ] Komplett ohne Touch bedienbar; ein Trackball-Schubs blättert genau eine Seite
+- [ ] Trackball hoch/runter scrollt Listen kontrolliert (Empfindlichkeit passend)
+- [ ] Uhr-Seite: Zeiten und Tag-Nacht-Grenze plausibel
+- [ ] QR-Code der News lässt sich mit dem Handy scannen
+- [ ] Antippen einer Zeile öffnet die richtige Detailansicht, Wischen öffnet nichts
+- [ ] Nach 30 min Seitenwechseln keine Neustarts, freier Speicher stabil

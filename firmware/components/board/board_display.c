@@ -53,7 +53,8 @@ esp_err_t board_display_init(lv_display_t **display)
     ESP_RETURN_ON_ERROR(esp_lcd_panel_invert_color(panel, true), TAG, "invert");
     ESP_RETURN_ON_ERROR(esp_lcd_panel_disp_on_off(panel, true), TAG, "on");
 
-    const lvgl_port_cfg_t port_config = ESP_LVGL_PORT_INIT_CONFIG();
+    lvgl_port_cfg_t port_config = ESP_LVGL_PORT_INIT_CONFIG();
+    port_config.task_stack = 10240;  // the pages format their texts on this task
     ESP_RETURN_ON_ERROR(lvgl_port_init(&port_config), TAG, "lvgl port");
 
     const lvgl_port_display_cfg_t display_config = {

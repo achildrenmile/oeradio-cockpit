@@ -109,6 +109,17 @@ bool store_get(topic_t topic, void *out)
     return present;
 }
 
+bool store_timestamp(topic_t topic, int64_t *ts)
+{
+    xSemaphoreTake(s_mutex, portMAX_DELAY);
+    const bool present = atomic_load(&s_versions[topic]) > 0;
+    if (present) {
+        *ts = ((const msg_header_t *)s_data[topic])->ts;
+    }
+    xSemaphoreGive(s_mutex);
+    return present;
+}
+
 bool store_server_offline(void)
 {
     return atomic_load(&s_server_offline);

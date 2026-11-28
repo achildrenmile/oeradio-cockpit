@@ -1,10 +1,11 @@
-// Settings menu, station, filter, display and advanced pages, and the first two wizard steps.
+// Settings tab, station, filter, display and advanced pages, and the first two wizard steps.
 #include <string.h>
 
 #include "net.h"
 #include "pages.h"
 #include "settings_store.h"
-#include "strings.h"
+#include "strings_de.h"
+#include "tabs.h"
 #include "text.h"
 #include "ui.h"
 
@@ -16,12 +17,6 @@ static lv_obj_t *s_bands[SETTINGS_BAND_COUNT], *s_modes[SETTINGS_MODE_COUNT];
 static void go(lv_event_t *event)
 {
     ui_show((page_t)(uintptr_t)lv_event_get_user_data(event));
-}
-
-static void nav_button(lv_obj_t *parent, const char *text, page_t page)
-{
-    lv_obj_t *button = ui_button(parent, text, go, (void *)(uintptr_t)page);
-    lv_obj_set_width(button, LV_PCT(100));
 }
 
 static bool save_and_apply(void)
@@ -48,18 +43,35 @@ static void input_value(lv_obj_t *input, char *out, size_t size)
     }
 }
 
-// ---- menu
+// ---- settings tab
 
-void page_menu_create(lv_obj_t *content)
+static void menu_button(lv_obj_t *parent, const char *text, page_t page)
 {
-    nav_button(content, STR_MENU_STATION, PAGE_STATION);
-    nav_button(content, STR_MENU_WIFI, PAGE_WIFI);
-    nav_button(content, STR_MENU_FILTER, PAGE_FILTER);
-    nav_button(content, STR_MENU_DISPLAY, PAGE_DISPLAY);
-    nav_button(content, STR_MENU_ADVANCED, PAGE_ADVANCED);
-    nav_button(content, STR_MENU_HWTEST, PAGE_HWTEST);
-    nav_button(content, STR_BACK, PAGE_CLOCK);
+    lv_obj_t *button = ui_button(parent, text, go, (void *)(uintptr_t)page);
+    lv_obj_set_width(button, LV_PCT(100));
+    tabs_add_focus(button);
 }
+
+static void create_menu(lv_obj_t *body)
+{
+    lv_obj_add_flag(body, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_scroll_dir(body, LV_DIR_VER);
+    lv_obj_set_flex_flow(body, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_all(body, 8, 0);
+    lv_obj_set_style_pad_row(body, 6, 0);
+    menu_button(body, STR_MENU_STATION, PAGE_STATION);
+    menu_button(body, STR_MENU_WIFI, PAGE_WIFI);
+    menu_button(body, STR_MENU_FILTER, PAGE_FILTER);
+    menu_button(body, STR_MENU_DISPLAY, PAGE_DISPLAY);
+    menu_button(body, STR_MENU_ADVANCED, PAGE_ADVANCED);
+    menu_button(body, STR_MENU_HWTEST, PAGE_HWTEST);
+}
+
+const tab_t tab_settings = {
+    .name = STR_PAGE_SETTINGS,
+    .topic = TOPIC_COUNT,
+    .create = create_menu,
+};
 
 // ---- station and wizard
 
@@ -91,7 +103,7 @@ static bool take_locator(lv_obj_t *input)
 static void save_station(lv_event_t *event)
 {
     if (take_callsign(s_first) && take_locator(s_second) && save_and_apply()) {
-        ui_show(PAGE_MENU);
+        ui_show(PAGE_MAIN);
     }
 }
 
@@ -105,7 +117,7 @@ void page_station_create(lv_obj_t *content)
     s_error = ui_error_label(content);
     lv_obj_t *row = ui_row(content);
     ui_button(row, STR_SAVE, save_station, NULL);
-    ui_button(row, STR_BACK, go, (void *)(uintptr_t)PAGE_MENU);
+    ui_button(row, STR_BACK, go, (void *)(uintptr_t)PAGE_MAIN);
 }
 
 static void wizard_callsign_done(lv_event_t *event)
@@ -173,7 +185,7 @@ static void save_filter(lv_event_t *event)
         }
     }
     if (save_and_apply()) {
-        ui_show(PAGE_MENU);
+        ui_show(PAGE_MAIN);
     }
 }
 
@@ -197,7 +209,7 @@ void page_filter_create(lv_obj_t *content)
     s_error = ui_error_label(content);
     lv_obj_t *row = ui_row(content);
     ui_button(row, STR_SAVE, save_filter, NULL);
-    ui_button(row, STR_BACK, go, (void *)(uintptr_t)PAGE_MENU);
+    ui_button(row, STR_BACK, go, (void *)(uintptr_t)PAGE_MAIN);
 }
 
 // ---- display and alarm
@@ -212,7 +224,7 @@ static void save_display(lv_event_t *event)
     s_settings.brightness = (uint8_t)lv_slider_get_value(s_first);
     s_settings.alarm = lv_obj_has_state(s_second, LV_STATE_CHECKED);
     if (save_and_apply()) {
-        ui_show(PAGE_MENU);
+        ui_show(PAGE_MAIN);
     }
 }
 
@@ -220,7 +232,7 @@ static void cancel_display(lv_event_t *event)
 {
     settings_store_get(&s_settings);
     board_backlight_set(s_settings.brightness);
-    ui_show(PAGE_MENU);
+    ui_show(PAGE_MAIN);
 }
 
 void page_display_create(lv_obj_t *content)
@@ -259,7 +271,7 @@ static void save_advanced(lv_event_t *event)
     memcpy(s_settings.timezone, timezone, sizeof(timezone));
     memcpy(s_settings.broker_uri, broker, sizeof(broker));
     if (save_and_apply()) {
-        ui_show(PAGE_MENU);
+        ui_show(PAGE_MAIN);
     }
 }
 
@@ -273,5 +285,5 @@ void page_advanced_create(lv_obj_t *content)
     s_error = ui_error_label(content);
     lv_obj_t *row = ui_row(content);
     ui_button(row, STR_SAVE, save_advanced, NULL);
-    ui_button(row, STR_BACK, go, (void *)(uintptr_t)PAGE_MENU);
+    ui_button(row, STR_BACK, go, (void *)(uintptr_t)PAGE_MAIN);
 }

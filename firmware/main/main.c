@@ -31,8 +31,7 @@ void app_main(void)
     ESP_ERROR_CHECK(net_start());
 
     if (board_lvgl_lock(0)) {
-        ui_start(&board);
-        ui_show(settings_complete(&settings) ? PAGE_CLOCK : PAGE_WIZARD_CALLSIGN);
+        ui_start(&board, settings_complete(&settings) ? PAGE_MAIN : PAGE_WIZARD_CALLSIGN);
         board_lvgl_unlock();
     }
     ESP_LOGI("main", "touch=%d keyboard=%d battery=%dmV", board.touch != NULL,

@@ -1,17 +1,18 @@
 #include "ui.h"
 
-#include <time.h>
-
+#include "esp_app_desc.h"
 #include "net.h"
 #include "pages.h"
-#include "store.h"
-#include "strings.h"
+#include "settings_store.h"
+#include "statusbar.h"
+#include "strings_de.h"
+#include "theme.h"
 
-#define BAR_HEIGHT 20
+#define SPLASH_MS 1500
 
 static void (*const s_pages[PAGE_COUNT])(lv_obj_t *) = {
-    [PAGE_CLOCK] = page_clock_create,
-    [PAGE_MENU] = page_menu_create,
+    [PAGE_MAIN] = page_main_create,
+    [PAGE_DETAIL] = page_detail_create,
     [PAGE_STATION] = page_station_create,
     [PAGE_WIZARD_CALLSIGN] = page_wizard_callsign_create,
     [PAGE_WIZARD_LOCATOR] = page_wizard_locator_create,
@@ -28,90 +29,27 @@ static void (*const s_pages[PAGE_COUNT])(lv_obj_t *) = {
 static const board_t *s_board;
 static lv_group_t *s_group;
 static lv_timer_t *s_page_timer;
+static lv_timer_t *s_splash_timer;
 static lv_obj_t *s_screen;
-static lv_obj_t *s_bar_wifi, *s_bar_mqtt, *s_bar_time, *s_bar_battery;
+static page_t s_page, s_first;
+static tab_id_t s_tab;
 static bool s_wizard;
 
-// The bar lives on the top layer, so it survives page changes.
-static void bar_refresh(lv_timer_t *timer)
+static const char *page_title(page_t page)
 {
-    static unsigned ticks;
-    net_status_t status;
-    net_status_get(&status);
-
-    switch (status.wifi) {
-    case WIFI_STATE_NONE_SAVED:
-        lv_label_set_text(s_bar_wifi, STR_BAR_NO_WIFI);
-        break;
-    case WIFI_STATE_SEARCHING:
-        lv_label_set_text(s_bar_wifi, STR_BAR_SEARCHING);
-        break;
-    case WIFI_STATE_CONNECTING:
-        lv_label_set_text_fmt(s_bar_wifi, STR_BAR_CONNECTING_FMT, status.ssid);
-        break;
-    case WIFI_STATE_CONNECTED:
-        lv_label_set_text_fmt(s_bar_wifi, STR_BAR_WIFI_FMT, status.ssid, status.rssi);
-        break;
+    switch (page) {
+    case PAGE_DETAIL:
+        return STR_PAGE_DETAIL;
+    case PAGE_HWTEST:
+        return STR_PAGE_HWTEST;
+    default:
+        return STR_PAGE_SETTINGS;
     }
-
-    if (store_update_recommended()) {
-        lv_label_set_text(s_bar_mqtt, STR_BAR_UPDATE);
-    } else if (status.mqtt_connected && store_server_offline()) {
-        lv_label_set_text(s_bar_mqtt, STR_BAR_SERVER_OFFLINE);
-    } else if (status.mqtt_connected) {
-        lv_label_set_text(s_bar_mqtt, STR_BAR_MQTT_OK);
-    } else if (status.mqtt_retry_in_s > 0) {
-        lv_label_set_text_fmt(s_bar_mqtt, STR_BAR_MQTT_RETRY_FMT, status.mqtt_retry_in_s);
-    } else {
-        lv_label_set_text(s_bar_mqtt, STR_BAR_MQTT_OFF);
-    }
-
-    if (status.time_valid) {
-        const time_t now = time(NULL);
-        struct tm utc;
-        gmtime_r(&now, &utc);
-        lv_label_set_text_fmt(s_bar_time, STR_BAR_TIME_FMT, utc.tm_hour, utc.tm_min);
-    } else {
-        lv_label_set_text(s_bar_time, STR_BAR_NO_TIME);
-    }
-
-    if (ticks++ % 30 == 0) {
-        const int millivolts = board_battery_mv();
-        if (millivolts) {
-            lv_label_set_text_fmt(s_bar_battery, STR_BAR_BATTERY_FMT,
-                                  board_battery_percent(millivolts));
-        } else {
-            lv_label_set_text(s_bar_battery, "");
-        }
-    }
-}
-
-static lv_obj_t *bar_label(lv_obj_t *bar, lv_align_t align, int x)
-{
-    lv_obj_t *label = lv_label_create(bar);
-    lv_label_set_text(label, "");
-    lv_obj_align(label, align, x, 0);
-    return label;
-}
-
-static void bar_create(void)
-{
-    lv_obj_t *bar = lv_obj_create(lv_layer_top());
-    lv_obj_remove_style_all(bar);
-    lv_obj_set_size(bar, 320, BAR_HEIGHT);
-    lv_obj_set_style_bg_color(bar, lv_palette_lighten(LV_PALETTE_GREY, 3), 0);
-    lv_obj_set_style_bg_opa(bar, LV_OPA_COVER, 0);
-    s_bar_wifi = bar_label(bar, LV_ALIGN_LEFT_MID, 4);
-    s_bar_mqtt = bar_label(bar, LV_ALIGN_LEFT_MID, 118);
-    s_bar_time = bar_label(bar, LV_ALIGN_RIGHT_MID, -42);
-    s_bar_battery = bar_label(bar, LV_ALIGN_RIGHT_MID, -4);
-    lv_timer_create(bar_refresh, 1000, NULL);
-    bar_refresh(NULL);
 }
 
 static void show_now(void *argument)
 {
-    const page_t page = (page_t)(uintptr_t)argument;
+    s_page = (page_t)(uintptr_t)argument;
     if (s_page_timer) {
         lv_timer_delete(s_page_timer);
         s_page_timer = NULL;
@@ -121,16 +59,20 @@ static void show_now(void *argument)
     lv_obj_t *old = s_screen;
     s_screen = lv_obj_create(NULL);
     lv_obj_remove_flag(s_screen, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_style_bg_color(s_screen, UI_COLOR_BG, 0);
 
     lv_obj_t *content = lv_obj_create(s_screen);
     lv_obj_remove_style_all(content);
-    lv_obj_set_pos(content, 0, BAR_HEIGHT);
-    lv_obj_set_size(content, 320, 240 - BAR_HEIGHT);
-    lv_obj_set_style_pad_all(content, 8, 0);
-    lv_obj_set_style_pad_row(content, 6, 0);
-    lv_obj_set_flex_flow(content, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_pos(content, 0, UI_BAR_HEIGHT);
+    lv_obj_set_size(content, UI_WIDTH, UI_CONTENT_HEIGHT);
+    if (s_page != PAGE_MAIN) {  // the main page sets its own title and layout
+        lv_obj_set_style_pad_all(content, 8, 0);
+        lv_obj_set_style_pad_row(content, 6, 0);
+        lv_obj_set_flex_flow(content, LV_FLEX_FLOW_COLUMN);
+        ui_set_title(page_title(s_page));
+    }
 
-    s_pages[page](content);
+    s_pages[s_page](content);
     lv_screen_load(s_screen);
     if (old) {
         lv_obj_delete(old);
@@ -147,9 +89,55 @@ void ui_show(page_t page)
     lv_async_call(show_now, (void *)(uintptr_t)page);
 }
 
-void ui_start(const board_t *board)
+static void splash_done(lv_timer_t *timer)
+{
+    static unsigned elapsed;
+    net_status_t status;
+    net_status_get(&status);
+    elapsed += 100;
+    if (elapsed < SPLASH_MS && status.wifi != WIFI_STATE_CONNECTED) {
+        return;
+    }
+    lv_timer_delete(s_splash_timer);
+    statusbar_create();
+    show_now((void *)(uintptr_t)s_first);
+}
+
+static void splash_create(void)
+{
+    static settings_t settings;
+    settings_store_get(&settings);
+
+    s_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(s_screen, UI_COLOR_BG, 0);
+    lv_obj_set_flex_flow(s_screen, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(s_screen, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
+                          LV_FLEX_ALIGN_CENTER);
+
+    lv_obj_t *name = lv_label_create(s_screen);
+    lv_label_set_text(name, STR_SPLASH_NAME);
+    lv_obj_set_style_text_font(name, UI_FONT_HUGE, 0);
+    lv_obj_set_style_text_color(name, UI_COLOR_ACCENT, 0);
+    lv_obj_t *product = lv_label_create(s_screen);
+    lv_label_set_text(product, STR_SPLASH_PRODUCT);
+    lv_obj_set_style_text_font(product, UI_FONT_LARGE, 0);
+    lv_obj_t *version = lv_label_create(s_screen);
+    lv_label_set_text(version, esp_app_get_description()->version);
+    lv_obj_set_style_text_color(version, UI_COLOR_MUTED, 0);
+    lv_obj_t *greeting = lv_label_create(s_screen);
+    if (settings.callsign[0]) {
+        lv_label_set_text_fmt(greeting, STR_SPLASH_73_FMT, settings.callsign);
+    } else {
+        lv_label_set_text(greeting, STR_SPLASH_73);
+    }
+    lv_screen_load(s_screen);
+}
+
+void ui_start(const board_t *board, page_t first)
 {
     s_board = board;
+    s_first = first;
+    ui_theme_init(board->display);
     s_group = lv_group_create();
     lv_group_set_default(s_group);
     if (board->keypad) {
@@ -158,12 +146,39 @@ void ui_start(const board_t *board)
     if (board->encoder) {
         lv_indev_set_group(board->encoder, s_group);
     }
-    bar_create();
+    board_set_nav_handler(page_main_navigate);
+    splash_create();
+    s_splash_timer = lv_timer_create(splash_done, 100, NULL);
 }
 
 const board_t *ui_board(void)
 {
     return s_board;
+}
+
+lv_group_t *ui_group(void)
+{
+    return s_group;
+}
+
+page_t ui_page(void)
+{
+    return s_page;
+}
+
+tab_id_t ui_tab(void)
+{
+    return s_tab;
+}
+
+void ui_set_tab(tab_id_t tab)
+{
+    s_tab = tab;
+}
+
+void ui_set_title(const char *title)
+{
+    statusbar_set_title(title);
 }
 
 bool ui_wizard(void)
@@ -248,9 +263,18 @@ lv_obj_t *ui_row(lv_obj_t *parent)
     return row;
 }
 
+lv_obj_t *ui_column(lv_obj_t *parent)
+{
+    lv_obj_t *column = lv_obj_create(parent);
+    lv_obj_remove_style_all(column);
+    lv_obj_set_size(column, LV_PCT(100), LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(column, LV_FLEX_FLOW_COLUMN);
+    return column;
+}
+
 lv_obj_t *ui_error_label(lv_obj_t *parent)
 {
     lv_obj_t *label = ui_label(parent, "");
-    lv_obj_set_style_text_color(label, lv_palette_main(LV_PALETTE_RED), 0);
+    lv_obj_set_style_text_color(label, UI_COLOR_POOR, 0);
     return label;
 }

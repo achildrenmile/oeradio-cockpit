@@ -4,7 +4,7 @@
 #include "net.h"
 #include "pages.h"
 #include "settings_store.h"
-#include "strings.h"
+#include "strings_de.h"
 #include "text.h"
 #include "ui.h"
 
@@ -45,9 +45,11 @@ static void open_entry(lv_event_t *event)
 
 static void leave(lv_event_t *event)
 {
-    const bool wizard = ui_wizard();
-    ui_wizard_set(false);
-    ui_show(wizard ? PAGE_CLOCK : PAGE_MENU);
+    if (ui_wizard()) {
+        ui_wizard_set(false);
+        ui_set_tab(TAB_CLOCK);
+    }
+    ui_show(PAGE_MAIN);
 }
 
 void page_wifi_create(lv_obj_t *content)

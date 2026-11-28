@@ -3,7 +3,7 @@
 
 #include "pages.h"
 #include "settings_store.h"
-#include "strings.h"
+#include "strings_de.h"
 #include "ui.h"
 
 static lv_obj_t *s_touch, *s_key, *s_trackball, *s_battery;
@@ -56,7 +56,7 @@ static void leave(lv_event_t *event)
     settings_store_get(&settings);
     board_backlight_set(settings.brightness);
     board_keyboard_backlight_set(0);
-    ui_show(ui_wizard() ? PAGE_WIZARD_CALLSIGN : PAGE_MENU);
+    ui_show(ui_wizard() ? PAGE_WIZARD_CALLSIGN : PAGE_MAIN);
 }
 
 void page_hwtest_create(lv_obj_t *content)

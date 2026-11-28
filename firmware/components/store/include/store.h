@@ -16,6 +16,9 @@ uint32_t store_version(topic_t topic);
 // Copies the struct of the topic (e.g. dx_msg_t). Returns false if nothing arrived yet.
 bool store_get(topic_t topic, void *out);
 
+// "ts" of the stored message. Returns false if nothing arrived yet.
+bool store_timestamp(topic_t topic, int64_t *ts);
+
 bool store_server_offline(void);
 // True once a message with a newer schema version was seen.
 bool store_update_recommended(void);

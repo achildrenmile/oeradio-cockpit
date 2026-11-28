@@ -125,7 +125,8 @@ static const int s_pins[DIRECTIONS] = {PIN_TRACKBALL_UP, PIN_TRACKBALL_DOWN, PIN
                                        PIN_TRACKBALL_RIGHT};
 static atomic_uint s_pulses[DIRECTIONS];
 static atomic_uint s_clicks;
-static atomic_int s_encoder;
+static atomic_int s_axis_x, s_axis_y;
+static board_nav_handler_t s_nav_handler;
 
 static void IRAM_ATTR trackball_isr(void *arg)
 {
@@ -137,8 +138,21 @@ static void IRAM_ATTR trackball_isr(void *arg)
     }
     last_us[direction] = now;
     atomic_fetch_add(&s_pulses[direction], 1);
-    // Down and right move forward through the widgets, up and left backward.
-    atomic_fetch_add(&s_encoder, direction == DOWN || direction == RIGHT ? 1 : -1);
+    atomic_fetch_add(direction == UP || direction == DOWN ? &s_axis_y : &s_axis_x,
+                     direction == DOWN || direction == RIGHT ? 1 : -1);
+}
+
+// Keep the remainder, so slow movements still add up.
+static int take_steps(atomic_int *axis)
+{
+    const int steps = atomic_load(axis) / TRACKBALL_PULSES_PER_STEP;
+    atomic_fetch_sub(axis, steps * TRACKBALL_PULSES_PER_STEP);
+    return steps;
+}
+
+void board_set_nav_handler(board_nav_handler_t handler)
+{
+    s_nav_handler = handler;
 }
 
 static void encoder_read(lv_indev_t *indev, lv_indev_data_t *data)
@@ -146,10 +160,10 @@ static void encoder_read(lv_indev_t *indev, lv_indev_data_t *data)
     static bool pressed, candidate;
     static int64_t changed_us;
 
-    // Keep the remainder, so slow movements still add up.
-    const int steps = atomic_load(&s_encoder) / TRACKBALL_PULSES_PER_STEP;
-    atomic_fetch_sub(&s_encoder, steps * TRACKBALL_PULSES_PER_STEP);
-    data->enc_diff = steps;
+    const int dx = take_steps(&s_axis_x);
+    const int dy = take_steps(&s_axis_y);
+    // Down and right move forward through the widgets, up and left backward.
+    data->enc_diff = (dx || dy) && s_nav_handler && s_nav_handler(dx, dy) ? 0 : dx + dy;
 
     const bool level = gpio_get_level(PIN_TRACKBALL_CLICK) == 0;
     const int64_t now = esp_timer_get_time();

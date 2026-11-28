@@ -97,6 +97,16 @@ jobs:
           . "$IDF_PATH/export.sh"
           idf.py set-target esp32s3
           idf.py build
+      # Needs managed_components from the build above.
+      - name: UI simulator
+        shell: bash
+        working-directory: firmware
+        run: |
+          . "$IDF_PATH/export.sh"
+          cmake -S sim -B /tmp/sim
+          cmake --build /tmp/sim -j "$(nproc)"
+          mkdir /tmp/shots
+          ASAN_OPTIONS=detect_leaks=0 /tmp/sim/sim sim/data /tmp/shots
       - uses: actions/upload-artifact@v7
         with:
           name: firmware
