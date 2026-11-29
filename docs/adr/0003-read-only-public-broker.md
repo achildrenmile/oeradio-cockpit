@@ -1,18 +1,18 @@
-# 0003 – Öffentlicher Broker nur lesend, kein Access-Gate für Geräte
+# 0003 – Public broker is read-only, no access gate for devices
 
 - **Status:** Accepted
-- **Datum:** 2026-11-27
+- **Date:** 2026-11-27
 
-## Kontext
-Cloudflare Zero Trust (Access) kann Hostnamen schützen. Community-Geräte müssten dafür ein gemeinsames Service-Token in der öffentlichen Firmware tragen.
+## Context
+Cloudflare Zero Trust (Access) can protect hostnames. For that, community devices would have to carry a shared service token in the public firmware.
 
-## Entscheidung
-Der Geräte-Hostname bekommt keine Access-Policy. Mosquitto erlaubt Geräten nur `read oeradio/cockpit/#` (anonym oder mit gemeinsamem Read-only-User). Schreiben darf nur der Aggregator über einen cluster-internen Listener, der nicht im Tunnel liegt. Davor stehen Cloudflare WAF und Rate Limiting sowie `max_connections` in Mosquitto. Admin-Oberflächen liegen hinter Access mit Login.
+## Decision
+The device hostname gets no Access policy. Mosquitto only allows devices to `read oeradio/cockpit/#` (anonymously or with a shared read-only user). Only the aggregator may write, through a cluster-internal listener that is not in the tunnel. In front of it are Cloudflare WAF and rate limiting as well as `max_connections` in Mosquitto. Admin interfaces are behind Access with login.
 
-## Alternativen
-- Gemeinsames Service-Token: kein echter Schutz, weil öffentlich auslesbar, aber zusätzliche Komplexität
-- Gerätespezifische Credentials ab Tag 1: braucht Registrierungsprozess und Nutzerverwaltung, zu viel für das MVP
+## Alternatives
+- Shared service token: no real protection, because it can be read out publicly, but additional complexity
+- Per-device credentials from day 1: needs a registration process and user management, too much for the MVP
 
-## Konsequenzen
-- Es werden ausschließlich öffentliche Daten verteilt. Keine Direktnachrichten, keine personenbezogenen Daten über die Spot-Rufzeichen hinaus.
-- Option für später: Registrierung über oeradio.at, die einzeln sperrbare Credentials pro Gerät ausgibt (`mosquitto-go-auth` o. ä.)
+## Consequences
+- Only public data is distributed. No direct messages, no personal data beyond the call signs in the spots.
+- Option for later: registration via oeradio.at that issues individually revocable credentials per device (`mosquitto-go-auth` or similar)

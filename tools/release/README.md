@@ -1,62 +1,61 @@
 # Release
 
-Werkzeuge für Releases und Web-Flasher. Hintergrund: [ADR 0008](../../docs/adr/0008-signierte-updates-ueber-wlan.md).
+Tools for releases and the web flasher. Background: [ADR 0008](../../docs/adr/0008-signed-ota-updates.md).
 
-## Einmalig einrichten
+## One-time setup
 
-0. **Schutz im Repository** (Settings): Environment `release`, nutzbar nur vom Branch `main` und von Tags
-   `firmware-v*`; Regeln, die `main` vor Force-Push und Löschen und die Release-Tags vor Verschieben
-   und Löschen schützen.
+0. **Protection in the repository** (Settings): environment `release`, usable only from the `main` branch and from
+   tags `firmware-v*`; rules that protect `main` against force push and deletion, and the release tags against
+   being moved and deleted.
 
-1. **Schlüssel erzeugen** (macht der Maintainer, braucht `openssl` und `gh`):
+1. **Generate the key** (done by the maintainer, needs `openssl` and `gh`):
 
    ```sh
    tools/release/keygen.sh ~/oeradio-cockpit-ota.key
    ```
 
-   Das legt das Secret `OTA_SIGNING_KEY` im Environment `release` an und schreibt den öffentlichen Schlüssel nach
-   `firmware/components/ota/ota_pubkey.pem` (**committen**). Die Sicherung offline aufbewahren.
-2. **Cloudflare Pages:** Projekt `oeradio-cockpit-flasher` anlegen (Direct Upload, Produktions-Branch
-   `main`) und die Domain `flash.oeradio.at` zuordnen. Ein API-Token nur mit „Cloudflare Pages: Edit“
-   erzeugen.
+   This creates the secret `OTA_SIGNING_KEY` in the environment `release` and writes the public key to
+   `firmware/components/ota/ota_pubkey.pem` (**commit it**). Keep the backup offline.
+2. **Cloudflare Pages:** create the project `oeradio-cockpit-flasher` (Direct Upload, production branch
+   `main`) and assign the domain `flash.oeradio.at`. Create an API token with only "Cloudflare Pages: Edit".
 
    ```sh
-   gh secret set CLOUDFLARE_API_TOKEN --env release      # fragt nach dem Wert
+   gh secret set CLOUDFLARE_API_TOKEN --env release      # prompts for the value
    gh secret set CLOUDFLARE_ACCOUNT_ID --env release
-   # nur bei anderem Projektnamen: gh variable set CLOUDFLARE_PAGES_PROJECT --body <name>
+   # only for a different project name: gh variable set CLOUDFLARE_PAGES_PROJECT --body <name>
    ```
 
-Ohne die Cloudflare-Secrets baut der Workflow `flasher` die Seite, veröffentlicht sie aber nicht.
+Without the Cloudflare secrets, the `flasher` workflow builds the page but does not publish it.
 
-## Release veröffentlichen
+## Publishing a release
 
-Version nach [SemVer](https://semver.org/lang/de/), Tag auf einem Commit von `main`:
+Version according to [SemVer](https://semver.org/), tag on a commit of `main`:
 
 ```sh
 git tag firmware-v0.1.0 && git push origin firmware-v0.1.0
 ```
 
-- `firmware-vX.Y.Z` geht in den Kanal `stable` (und `beta`).
-- `firmware-vX.Y.Z-beta.N` oder `-rc.N` ist ein Pre-Release und geht nur in `beta`.
+- `firmware-vX.Y.Z` goes into the `stable` channel (and `beta`).
+- `firmware-vX.Y.Z-beta.N` or `-rc.N` is a pre-release and goes into `beta` only.
 
-Der Workflow `firmware-release` baut beide Boards, signiert, erstellt das GitHub-Release mit Changelog
-aus den Conventional Commits und stößt `flasher` an. Je Board entstehen eine Datei für den Erstflash
-(`oeradio-cockpit-<board>-vX.Y.Z.bin`, ab Adresse 0), das OTA-Image (`-app.bin`) und die Einzelteile
-für den Web-Flasher; dazu `SHA256SUMS` und `release.json`.
+The `firmware-release` workflow builds both boards, signs, creates the GitHub release with a changelog
+from the Conventional Commits and triggers `flasher`. For each board it produces a file for the first flash
+(`oeradio-cockpit-<board>-vX.Y.Z.bin`, from address 0), the OTA image (`-app.bin`) and the individual parts
+for the web flasher; plus `SHA256SUMS` and `release.json`.
 
-`min_version` enthält die älteste Version, die sich über WLAN auf das nächste Release aktualisieren darf.
-Ältere zeigen „bitte über USB flashen“. Anheben, wenn sich Partitionen oder Bootloader ändern;
-`0.0.0` heißt: keine Einschränkung. Vorabversionen zählen als älter als ihr Release
+`min_version` contains the oldest version that is allowed to update to the next release over WiFi.
+Older ones show "bitte über USB flashen" (please flash via USB). Raise it when partitions or bootloader change;
+`0.0.0` means: no restriction. Pre-release versions count as older than their release
 (`0.1.0-beta.1` < `0.1.0`).
 
-## Sicherheit
+## Security
 
-- Die Secrets liegen nur im Environment `release`. Workflows anderer Branches und Pull Requests aus
-  Forks bekommen sie nicht.
-- Actions und das ESP-IDF-Image sind auf Prüfsummen festgelegt. Zum Aktualisieren die neue Prüfsumme
-  eintragen (`gh api repos/<action>/commits/<tag> -q .sha`).
-- Das Cloudflare-Token sieht nur der Deploy-Schritt, npm läuft ohne Installationsskripte.
-- Wer das GitHub-Konto des Maintainers übernimmt, kann trotzdem alles: Zwei-Faktor-Anmeldung nutzen.
+- The secrets exist only in the environment `release`. Workflows of other branches and pull requests from
+  forks do not get them.
+- Actions and the ESP-IDF image are pinned to checksums. To update, enter the new checksum
+  (`gh api repos/<action>/commits/<tag> -q .sha`).
+- Only the deploy step sees the Cloudflare token; npm runs without install scripts.
+- Whoever takes over the maintainer's GitHub account can still do everything: use two-factor authentication.
 
 ## Tests
 

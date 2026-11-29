@@ -1,47 +1,47 @@
-# Datenquellen
+# Data sources
 
-Stand: 2026-11-27. Alle HTTP-Abfragen senden `User-Agent: oeradio-cockpit/<version> (+https://oeradio.at)`,
-haben 20 s Timeout und nach Fehlern ein wachsendes Intervall (nie kürzer als das reguläre).
+As of: 2026-11-27. All HTTP requests send `User-Agent: oeradio-cockpit/<version> (+https://oeradio.at)`,
+have a 20 s timeout and, after errors, a growing interval (never shorter than the regular one).
 
 ## solar – N0NBH / hamqsl.com
 
-- **URL:** `https://www.hamqsl.com/solarxml.php` (XML, mit `defusedxml` gelesen)
-- **Intervall:** 3600 s. Die [Seite](https://www.hamqsl.com/solar.html) bittet bei den Feeds um höchstens stündliche Updates.
-- **Nutzung:** keine formale Lizenz; Quellenangabe „HAMQSL.com“ ist erwünscht. **Offen:** Die Firmware soll sie auf der Bandseite zeigen.
-- Fehlt der solare Flux, wird nichts publiziert. Andere fehlende Werte entfallen in der Nachricht.
+- **URL:** `https://www.hamqsl.com/solarxml.php` (XML, read with `defusedxml`)
+- **Interval:** 3600 s. The [page](https://www.hamqsl.com/solar.html) asks for at most hourly updates of the feeds.
+- **Terms of use:** no formal license; attribution "HAMQSL.com" is appreciated. **Open:** the firmware should show it on the band page.
+- If the solar flux is missing, nothing is published. Other missing values are left out of the message.
 
 ## pota – Parks on the Air
 
-- **URL:** `https://api.pota.app/spot/activator` (JSON, Liste der aktiven Spots)
-- **Intervall:** 90 s
-- **Nutzung:** keine veröffentlichten API-Bedingungen oder Limits gefunden (docs.pota.app). Die API ist nicht offiziell dokumentiert und kann sich ändern. Kontakt: help@parksontheair.com.
-- Europa über die Programmpräfixe (`COCKPIT_POTA_EUROPE`), ohne Russland. Als ungültig markierte Spots und Frequenzen außerhalb der Amateurbänder entfallen.
+- **URL:** `https://api.pota.app/spot/activator` (JSON, list of active spots)
+- **Interval:** 90 s
+- **Terms of use:** no published API terms or limits found (docs.pota.app). The API is not officially documented and may change. Contact: help@parksontheair.com.
+- Europe via the programme prefixes (`COCKPIT_POTA_EUROPE`), without Russia. Spots marked as invalid and frequencies outside the amateur bands are dropped.
 
-## dx – DX-Cluster
+## dx – DX cluster
 
-- **Zugang:** Telnet, Default `dxspider.co.uk:7300`. Anmeldung mit einem Rufzeichen (`COCKPIT_DX_CALLSIGN`, kein Default im Code).
-- **Format:** Zeilen `DX de <Spotter>: <kHz> <DX> <Kommentar> <HHMM>Z`
-- **Verhalten:** Dedupe je DX-Station und Band für 5 min, Publikation alle 15 s, Spots älter als 60 min entfallen, Neuverbindung mit Backoff (5 s bis 10 min) und nach 10 min Stille.
-- **Mode:** geraten aus Kommentar und Frequenz; im Zweifel fehlt `m`.
-- **Nutzung:** Betrieb durch Freiwillige; nur eine Verbindung, es wird nichts gesendet außer dem Rufzeichen.
-- Ein zweiter Login mit demselben Rufzeichen kann die erste Sitzung trennen. Für den Dauerbetrieb eine eigene SSID verwenden.
+- **Access:** Telnet, default `dxspider.co.uk:7300`. Login with a callsign (`COCKPIT_DX_CALLSIGN`, no default in the code).
+- **Format:** lines `DX de <spotter>: <kHz> <DX> <comment> <HHMM>Z`
+- **Behaviour:** deduplication per DX station and band for 5 min, publication every 15 s, spots older than 60 min are dropped, reconnect with backoff (5 s to 10 min) and after 10 min of silence.
+- **Mode:** guessed from comment and frequency; in case of doubt `m` is missing.
+- **Terms of use:** run by volunteers; only one connection, nothing is sent except the callsign.
+- A second login with the same callsign can disconnect the first session. Use a dedicated SSID for continuous operation.
 
-### DXCC-Tabelle
+### DXCC table
 
-`src/cockpit/data/cty.dat` von Jim Reisert, AD1C (<https://www.country-files.com/>), Version `VER20261126`.
-Lizenz im MIT-Stil, siehe [`LICENSE-cty.txt`](../src/cockpit/data/LICENSE-cty.txt). Aktualisieren: Datei ersetzen und Version hier nachtragen.
+`src/cockpit/data/cty.dat` by Jim Reisert, AD1C (<https://www.country-files.com/>), version `VER20261126`.
+MIT-style license, see [`LICENSE-cty.txt`](../src/cockpit/data/LICENSE-cty.txt). To update: replace the file and record the version here.
 
 ## news – oeradio.at
 
-- **URL:** `https://oeradio.at/feed/` (RSS 2.0, mit `feedparser`; auch Atom möglich). Ein JSON-Feed wird nicht unterstützt.
-- **Intervall:** 1800 s, mit `ETag`/`If-None-Match`
-- **Nutzung:** eigene Inhalte; publiziert werden nur Titel, Datum und Link.
+- **URL:** `https://oeradio.at/feed/` (RSS 2.0, with `feedparser`; Atom also possible). A JSON feed is not supported.
+- **Interval:** 1800 s, with `ETag`/`If-None-Match`
+- **Terms of use:** own content; only title, date and link are published.
 
 ## mesh – MeshCore Observer
 
-- **Zugang:** MQTT-Subscribe auf den Observer-Broker (`COCKPIT_MESH_*`), Default-Topic `meshcore/+/+/packets`. Es wird nie dorthin publiziert.
-- **Format:** JSON im Stil von `meshcore-packet-capture`. Abgeleitet aus [meshfeed](https://github.com/achildrenmile/meshfeed) (Unlicense),
-  **noch nicht gegen den laufenden Observer geprüft** (TODO). Ein anderes Format braucht nur einen neuen `ObserverAdapter`.
-- **Datenschutz:** Entschlüsselt werden nur `public` und Hashtag-Kanäle aus `COCKPIT_MESH_CHANNELS`. Private Schlüssel lassen sich nicht konfigurieren, Direktnachrichten sind nicht lesbar.
-- **Zählung:** Nodes und Repeater mit verifiziertem Advert innerhalb von `COCKPIT_MESH_WINDOW_HOURS` (Default 24). Der Zustand liegt im Speicher und beginnt nach einem Neustart bei null.
-- Bei unbekanntem Format steht einmalig `mesh_unknown_format` im Log. Retained Pakete werden ignoriert.
+- **Access:** MQTT subscribe to the observer broker (`COCKPIT_MESH_*`), default topic `meshcore/+/+/packets`. Nothing is ever published there.
+- **Format:** JSON in the style of `meshcore-packet-capture`. Derived from [meshfeed](https://github.com/achildrenmile/meshfeed) (Unlicense),
+  **not yet checked against the running observer** (TODO). A different format only needs a new `ObserverAdapter`.
+- **Privacy:** only `public` and hashtag channels from `COCKPIT_MESH_CHANNELS` are decrypted. Private keys cannot be configured, direct messages are not readable.
+- **Counting:** nodes and repeaters with a verified advert within `COCKPIT_MESH_WINDOW_HOURS` (default 24). The state is held in memory and starts at zero after a restart.
+- With an unknown format, `mesh_unknown_format` is logged once. Retained packets are ignored.

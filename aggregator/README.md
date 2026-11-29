@@ -1,74 +1,74 @@
 # Aggregator
 
-Der Python-Dienst `cockpit` publiziert kompaktes JSON per MQTT (retained, QoS 1) nach dem
-[Topic-Vertrag](../docs/mqtt-topics.md), siehe auch [ADR 0002](../docs/adr/0002-python-aggregator.md).
-Quellen: `solar`, `pota`, `dx`, `mesh`, `news` ([Details](docs/sources.md)) und `demo` mit erfundenen Daten.
-Container, Broker und Deployment: [`deploy/`](../deploy/README.md).
+The Python service `cockpit` publishes compact JSON via MQTT (retained, QoS 1) according to the
+[topic contract](../docs/mqtt-topics.md), see also [ADR 0002](../docs/adr/0002-python-aggregator.md).
+Sources: `solar`, `pota`, `dx`, `mesh`, `news` ([details](docs/sources.md)) and `demo` with made-up data.
+Container, broker and deployment: [`deploy/`](../deploy/README.md).
 
-## Lokal starten
+## Running locally
 
-Voraussetzungen: [`uv`](https://docs.astral.sh/uv/) und Docker.
+Prerequisites: [`uv`](https://docs.astral.sh/uv/) and Docker.
 
 ```sh
-# Terminal 1: Broker ohne Anmeldung, nur auf dem eigenen Rechner erreichbar
+# Terminal 1: broker without authentication, reachable only from your own machine
 docker run --rm -p 127.0.0.1:1883:1883 eclipse-mosquitto:2 mosquitto -c /mosquitto-no-auth.conf
 
-# Terminal 2: Aggregator
+# Terminal 2: aggregator
 cd aggregator
 uv sync
 COCKPIT_SOURCES=demo uv run python -m cockpit run
 
-# Terminal 3: mitlesen (mosquitto_sub aus dem Paket mosquitto bzw. mosquitto-clients)
+# Terminal 3: listen in (mosquitto_sub from the package mosquitto or mosquitto-clients)
 mosquitto_sub -t 'oeradio/cockpit/#' -v
 ```
 
-Mit echten Daten (für `dx` ein eigenes Rufzeichen setzen):
+With real data (set your own callsign for `dx`):
 
 ```sh
-COCKPIT_SOURCES=solar,pota,dx,news COCKPIT_DX_CALLSIGN=<rufzeichen> uv run python -m cockpit run
+COCKPIT_SOURCES=solar,pota,dx,news COCKPIT_DX_CALLSIGN=<callsign> uv run python -m cockpit run
 ```
 
-Beim Beenden (Strg+C oder SIGTERM) publiziert der Dienst `offline` auf `…/status`.
+On shutdown (Ctrl+C or SIGTERM) the service publishes `offline` to `…/status`.
 
-## Konfiguration
+## Configuration
 
-| Variable | Default | Bedeutung |
+| Variable | Default | Meaning |
 |---|---|---|
-| `COCKPIT_BROKER_HOST` | `localhost` | MQTT-Broker |
+| `COCKPIT_BROKER_HOST` | `localhost` | MQTT broker |
 | `COCKPIT_BROKER_PORT` | `1883` | Port |
-| `COCKPIT_BROKER_USER` | – | Benutzer |
-| `COCKPIT_BROKER_PASSWORD` | – | Passwort (nie ins Repo) |
-| `COCKPIT_BROKER_TLS` | `false` | TLS mit den System-Zertifikaten |
-| `COCKPIT_TOPIC_PREFIX` | `oeradio/cockpit/v1` | Topic-Präfix |
-| `COCKPIT_SOURCES` | `demo` | Aktive Quellen, mit Komma getrennt; `demo` füllt die nicht genannten Topics |
-| `COCKPIT_INTERVAL_SOLAR` | `3600` | Sekunden |
-| `COCKPIT_INTERVAL_POTA` | `90` | Sekunden |
-| `COCKPIT_INTERVAL_DX` | `15` | Sekunden |
-| `COCKPIT_INTERVAL_MESH` | `30` | Sekunden |
-| `COCKPIT_INTERVAL_NEWS` | `1800` | Sekunden |
-| `COCKPIT_INTERVAL_STATUS` | `30` | Sekunden |
-| `COCKPIT_HEALTH_FILE` | – (Image: `/tmp/cockpit.health`) | Heartbeat für `python -m cockpit healthcheck` |
-| `COCKPIT_MOTD` | – | Kurzmeldung im Status (max. 80 Zeichen) |
+| `COCKPIT_BROKER_USER` | – | User |
+| `COCKPIT_BROKER_PASSWORD` | – | Password (never into the repo) |
+| `COCKPIT_BROKER_TLS` | `false` | TLS with the system certificates |
+| `COCKPIT_TOPIC_PREFIX` | `oeradio/cockpit/v1` | Topic prefix |
+| `COCKPIT_SOURCES` | `demo` | Active sources, comma-separated; `demo` fills the topics not listed |
+| `COCKPIT_INTERVAL_SOLAR` | `3600` | Seconds |
+| `COCKPIT_INTERVAL_POTA` | `90` | Seconds |
+| `COCKPIT_INTERVAL_DX` | `15` | Seconds |
+| `COCKPIT_INTERVAL_MESH` | `30` | Seconds |
+| `COCKPIT_INTERVAL_NEWS` | `1800` | Seconds |
+| `COCKPIT_INTERVAL_STATUS` | `30` | Seconds |
+| `COCKPIT_HEALTH_FILE` | – (image: `/tmp/cockpit.health`) | Heartbeat for `python -m cockpit healthcheck` |
+| `COCKPIT_MOTD` | – | Short message in the status (max. 80 characters) |
 | `COCKPIT_LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR` |
-| `COCKPIT_SOLAR_URL`, `COCKPIT_POTA_URL`, `COCKPIT_NEWS_URL` | siehe Quellen | Endpunkte |
-| `COCKPIT_POTA_EUROPE` | europäische Programme | POTA-Präfixe, die behalten werden |
-| `COCKPIT_POTA_NEIGHBOURS` | `DE,IT,SI,HU,CZ,SK,CH` | Reihenfolge nach Österreich |
-| `COCKPIT_DX_HOST` / `_PORT` | `dxspider.co.uk` / `7300` | DX-Cluster |
-| `COCKPIT_DX_CALLSIGN` | – | Pflicht für `dx` |
-| `COCKPIT_MESH_HOST` / `_PORT` | – / `1883` | Observer-Broker, Host ist Pflicht für `mesh` |
-| `COCKPIT_MESH_USER` / `_PASSWORD` / `_TLS` | – / – / `false` | Anmeldung (nie ins Repo) |
-| `COCKPIT_MESH_TOPIC` | `meshcore/+/+/packets` | Paket-Topic |
-| `COCKPIT_MESH_CHANNELS` | `public` | `public` und `#kanal`, mit Komma getrennt |
-| `COCKPIT_MESH_WINDOW_HOURS` | `24` | Fenster für „online“ |
+| `COCKPIT_SOLAR_URL`, `COCKPIT_POTA_URL`, `COCKPIT_NEWS_URL` | see sources | Endpoints |
+| `COCKPIT_POTA_EUROPE` | European programmes | POTA prefixes that are kept |
+| `COCKPIT_POTA_NEIGHBOURS` | `DE,IT,SI,HU,CZ,SK,CH` | Order after Austria |
+| `COCKPIT_DX_HOST` / `_PORT` | `dxspider.co.uk` / `7300` | DX cluster |
+| `COCKPIT_DX_CALLSIGN` | – | Required for `dx` |
+| `COCKPIT_MESH_HOST` / `_PORT` | – / `1883` | Observer broker, host is required for `mesh` |
+| `COCKPIT_MESH_USER` / `_PASSWORD` / `_TLS` | – / – / `false` | Authentication (never into the repo) |
+| `COCKPIT_MESH_TOPIC` | `meshcore/+/+/packets` | Packet topic |
+| `COCKPIT_MESH_CHANNELS` | `public` | `public` and `#channel`, comma-separated |
+| `COCKPIT_MESH_WINDOW_HOURS` | `24` | Window for "online" |
 
-## Entwickeln
+## Developing
 
 ```sh
 uv run ruff check
 uv run ruff format
 uv run mypy --strict src
 uv run pytest
-uv run python -m cockpit schemas export   # nach Änderungen an den Modellen
+uv run python -m cockpit schemas export   # after changes to the models
 ```
 
-`schemas/v1/*.schema.json` wird aus `src/cockpit/models/` generiert und eingecheckt. Die CI prüft auf Drift.
+`schemas/v1/*.schema.json` is generated from `src/cockpit/models/` and checked in. CI checks for drift.

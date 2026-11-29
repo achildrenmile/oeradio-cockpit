@@ -1,49 +1,49 @@
-name: Fehler
-description: Etwas funktioniert nicht wie erwartet
+name: Bug
+description: Something does not work as expected
 labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: Bitte keine Passwörter, Tokens oder WLAN-Daten posten, auch nicht in Logs.
+      value: Please do not post passwords, tokens or WiFi data, not even in logs.
   - type: input
     id: firmware
     attributes:
-      label: Firmware-Version
-      placeholder: z. B. 0.1.0 oder Commit-Hash
+      label: Firmware version
+      placeholder: e.g. 0.1.0 or commit hash
     validations:
       required: true
   - type: input
     id: device
     attributes:
-      label: Gerät
-      placeholder: z. B. LilyGO T-Deck v1
+      label: Device
+      placeholder: e.g. LilyGO T-Deck v1
     validations:
       required: true
   - type: dropdown
     id: page
     attributes:
-      label: Seite
+      label: Page
       options:
-        - Uhr
-        - Bandzustand
+        - Uhr (Clock)
+        - Band (Band conditions)
         - POTA
-        - DX-Cluster
+        - DX (DX cluster)
         - Mesh
         - News
-        - Einstellungen
-        - Keine bestimmte Seite
+        - Setup (Settings)
+        - No particular page
     validations:
       required: true
   - type: textarea
     id: description
     attributes:
-      label: Was passiert, und was hast du erwartet?
+      label: What happens, and what did you expect?
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Schritte zum Nachstellen
+      label: Steps to reproduce
   - type: textarea
     id: logs
     attributes:

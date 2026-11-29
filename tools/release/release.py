@@ -195,7 +195,7 @@ def site(args: argparse.Namespace) -> None:
     print(f"site: {', '.join(f'{c} {r['version']}' for c, r in latest.items()) or 'no releases'}")
 
 
-SECTIONS = {"feat": "Neu", "fix": "Behoben", "perf": "Schneller und kleiner"}
+SECTIONS = {"feat": "New", "fix": "Fixed", "perf": "Faster and smaller"}
 COMMIT = re.compile(r"(\w+)(?:\([^)]*\))?(!)?: (.+)")
 
 
@@ -206,9 +206,9 @@ def changelog(subjects: list[str]) -> str:
         if not match:
             continue
         kind, breaking, text = match.groups()
-        title = "Nicht abwärtskompatibel" if breaking else SECTIONS.get(kind, "Sonstiges")
+        title = "Breaking changes" if breaking else SECTIONS.get(kind, "Other")
         grouped.setdefault(title, []).append(f"- {text}")
-    order = ["Nicht abwärtskompatibel", *SECTIONS.values(), "Sonstiges"]
+    order = ["Breaking changes", *SECTIONS.values(), "Other"]
     return "\n\n".join(f"## {t}\n" + "\n".join(grouped[t]) for t in order if t in grouped) + "\n"
 
 
@@ -233,8 +233,8 @@ def notes(args: argparse.Namespace) -> None:
     since = previous_tag([t for t in git("tag", "--list", TAG_PREFIX + "*") if t], args.version)
     span = f"{since}..{tag}" if since else tag
     subjects = [s for s in git("log", "--no-merges", "--format=%s", span) if s]
-    tested = ("Auf echter Hardware getestet wird nur der ESP32 TouchDown, "
-              "der Build für den T-Deck ist ungetestet.")
+    tested = ("Only the ESP32 TouchDown is tested on real hardware, "
+              "the T-Deck build is untested.")
     print(f"{tested}\n\n{changelog(subjects)}", end="")
 
 

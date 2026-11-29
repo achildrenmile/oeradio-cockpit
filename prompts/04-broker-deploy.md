@@ -1,30 +1,30 @@
-# Phase 04 – Broker, Container, Deploy
+# Phase 04 – Broker, container, deploy
 
-Lies zuerst `CLAUDE.md`, `docs/architecture.md` sowie ADR 0001, 0003 und 0006.
+First read `CLAUDE.md`, `docs/architecture.md` and ADR 0001, 0003 and 0006.
 
-## Ziel
-Container-Image für den Aggregator, eine gehärtete Mosquitto-Konfiguration und eine Kustomize-Basis,
-die Michaels privates GitOps-Repo (ArgoCD, k3s) referenzieren kann.
+## Goal
+A container image for the aggregator, a hardened Mosquitto configuration and a Kustomize base
+that Michael's private GitOps repo (ArgoCD, k3s) can reference.
 
-## Aufgaben
-1. `aggregator/Dockerfile`: Multi-Stage mit `uv`, Laufzeit `python:3.12-slim`, Non-Root-User, read-only Root-FS-fähig, Healthcheck über eine Datei bzw. einen Prozess-Check. Multi-Arch (amd64, arm64).
-2. Workflow `.github/workflows/aggregator-image.yml`: Build und Push nach `ghcr.io/<owner>/oeradio-cockpit-aggregator` bei Tags `aggregator-v*` sowie `:edge` auf `main`. SBOM und Provenance aktiv.
+## Tasks
+1. `aggregator/Dockerfile`: multi-stage with `uv`, runtime `python:3.12-slim`, non-root user, capable of a read-only root FS, health check via a file or a process check. Multi-arch (amd64, arm64).
+2. Workflow `.github/workflows/aggregator-image.yml`: build and push to `ghcr.io/<owner>/oeradio-cockpit-aggregator` on tags `aggregator-v*`, plus `:edge` on `main`. SBOM and provenance enabled.
 3. `deploy/mosquitto/mosquitto.conf`:
-   - Listener `1883` (nur cluster-intern), Auth per Passwortdatei, User `aggregator` mit Schreibrecht
-   - Listener `9001` mit `protocol websockets` (Ziel des Tunnels)
-   - Geräte: anonym **oder** gemeinsamer User `device` (beides vorbereiten, per Kommentar umschaltbar), ACL nur `read oeradio/cockpit/#`
-   - `persistence true` für Retained Messages, `max_connections`, `message_size_limit 8192`, `max_inflight_messages`, `allow_zero_length_clientid false` prüfen
-   - `deploy/mosquitto/acl.example` und `passwd.example` (nur Struktur, keine echten Hashes)
-4. `deploy/base/` (Kustomize): Namespace `oeradio-cockpit`, Mosquitto (StatefulSet mit PVC, Services `mqtt-internal:1883` und `mqtt-ws:9001`), Aggregator (Deployment, ConfigMap für `COCKPIT_*`, Secret-Referenzen), cloudflared (Deployment mit 2 Replicas, Token aus Secret, Ingress-Regel `mqtt.oeradio.at → http://mqtt-ws:9001`), NetworkPolicies (nur cloudflared → 9001, nur Aggregator → 1883).
-   Alle Secrets nur als `*.example.yaml` mit Kommentar, wie Michael sie in seinem GitOps-Repo (SOPS/Sealed Secrets) erstellt.
-5. `deploy/README.md`: Einbindung als Remote-Base in ein GitOps-Repo, benötigte Secrets, Cloudflare-Seite (Tunnel-Hostname, WAF/Rate-Limit-Empfehlung, Access nur für Admin-Hostnamen), Hinweis auf Keepalive ≤ 60 s und Starlink/CGNAT (Tunnel ist nur ausgehend).
-6. `deploy/compose/docker-compose.yml` für lokale Tests: Mosquitto und Aggregator (Demo-Quelle), Mosquitto-WS auf `localhost:9001`.
-7. Test-Skript `deploy/scripts/ws-smoke.py`: verbindet sich per WSS bzw. WS (Parameter), abonniert `oeradio/cockpit/#`, prüft, dass alle Topics innerhalb von 5 s retained ankommen, und prüft, dass Publizieren als Gerät **abgelehnt** wird.
+   - Listener `1883` (cluster-internal only), auth via password file, user `aggregator` with write permission
+   - Listener `9001` with `protocol websockets` (target of the tunnel)
+   - Devices: anonymous **or** a shared user `device` (prepare both, switchable by comment), ACL only `read oeradio/cockpit/#`
+   - `persistence true` for retained messages, `max_connections`, `message_size_limit 8192`, `max_inflight_messages`, check `allow_zero_length_clientid false`
+   - `deploy/mosquitto/acl.example` and `passwd.example` (structure only, no real hashes)
+4. `deploy/base/` (Kustomize): namespace `oeradio-cockpit`, Mosquitto (StatefulSet with PVC, services `mqtt-internal:1883` and `mqtt-ws:9001`), aggregator (Deployment, ConfigMap for `COCKPIT_*`, Secret references), cloudflared (Deployment with 2 replicas, token from a Secret, ingress rule `mqtt.oeradio.at → http://mqtt-ws:9001`), NetworkPolicies (only cloudflared → 9001, only aggregator → 1883).
+   All Secrets only as `*.example.yaml`, with a comment on how Michael creates them in his GitOps repo (SOPS/Sealed Secrets).
+5. `deploy/README.md`: integration as a remote base into a GitOps repo, required Secrets, the Cloudflare side (tunnel hostname, WAF/rate limit recommendation, Access only for admin hostnames), a note on keepalive ≤ 60 s and Starlink/CGNAT (the tunnel is outbound only).
+6. `deploy/compose/docker-compose.yml` for local tests: Mosquitto and aggregator (demo source), Mosquitto WS on `localhost:9001`.
+7. Test script `deploy/scripts/ws-smoke.py`: connects via WSS or WS (parameter), subscribes to `oeradio/cockpit/#`, checks that all topics arrive retained within 5 s, and checks that publishing as a device is **rejected**.
 
-## Akzeptanzkriterien
-- `docker compose up` lokal → `ws-smoke.py ws://localhost:9001` grün (Lesen ok, Schreiben verweigert)
-- `kustomize build deploy/base` läuft fehlerfrei, `kubeconform` validiert
-- Image-Workflow baut erfolgreich (ohne Push im PR)
+## Acceptance criteria
+- `docker compose up` locally → `ws-smoke.py ws://localhost:9001` green (reading ok, writing denied)
+- `kustomize build deploy/base` runs without errors, `kubeconform` validates
+- The image workflow builds successfully (without push in the PR)
 
-## Nicht-Ziele
-Kein produktives Deployment und keine echten Secrets. Das macht Michael im GitOps-Repo.
+## Non-goals
+No production deployment and no real secrets. Michael does that in the GitOps repo.

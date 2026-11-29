@@ -1,36 +1,36 @@
-# Phase 05 – Firmware: Board-Bring-up (T-Deck v1)
+# Phase 05 – Firmware: board bring-up (T-Deck v1)
 
-Lies zuerst `CLAUDE.md`, `docs/architecture.md` und ADR 0004.
+First read `CLAUDE.md`, `docs/architecture.md` and ADR 0004.
 
-## Ziel
-Ein ESP-IDF-Projekt in `firmware/`, das auf dem LilyGO T-Deck v1 Display, Touch, Tastatur, Trackball,
-Backlight und Akkuspannung zum Laufen bringt und mit LVGL 9 eine Testseite zeigt.
+## Goal
+An ESP-IDF project in `firmware/` that gets display, touch, keyboard, trackball,
+backlight and battery voltage working on the LilyGO T-Deck v1 and shows a test page with LVGL 9.
 
-## Wichtig: Hardware verifizieren
-Hole die Pinbelegung und die Init-Sequenzen aus dem **offiziellen LilyGO-Repo** (`Xinyuan-LilyGO/T-Deck`,
-v. a. `examples/*/utilities.h` und die Beispiele für Tastatur und Touch) und dokumentiere die Quelle mit Commit-Hash in
-`firmware/docs/hardware.md`. Insbesondere zu prüfen:
-- Board-Power-Enable-Pin (muss vor allen Peripheriegeräten gesetzt werden)
-- Display-Controller (ST7789, SPI) inkl. Rotation bzw. Mirroring für Querformat 320×240, Backlight-Pin
-- Touch-Controller (GT911, I²C) und Adresse, Koordinaten-Mapping zur Rotation
-- Tastatur: eigener ESP32-C3 am I²C, liefert ASCII-Zeichen, I²C-Adresse prüfen, Tastatur-Backlight-Steuerung
-- Trackball: 4 Richtungs-GPIOs (Impulse) und Klick
-- Akku-ADC-Pin und Spannungsteiler
-- Gemeinsamer SPI-Bus mit SD-Karte bzw. Radio (CS-Leitungen der nicht genutzten Geräte high setzen)
+## Important: verify the hardware
+Take the pin assignment and the init sequences from the **official LilyGO repo** (`Xinyuan-LilyGO/T-Deck`,
+especially `examples/*/utilities.h` and the keyboard and touch examples) and document the source with commit hash in
+`firmware/docs/hardware.md`. In particular, check:
+- Board power enable pin (must be set before all peripherals)
+- Display controller (ST7789, SPI) including rotation and mirroring for 320×240 landscape, backlight pin
+- Touch controller (GT911, I²C) and address, coordinate mapping to the rotation
+- Keyboard: separate ESP32-C3 on I²C, delivers ASCII characters, check the I²C address, keyboard backlight control
+- Trackball: 4 direction GPIOs (pulses) and click
+- Battery ADC pin and voltage divider
+- Shared SPI bus with SD card and radio (set the CS lines of unused devices high)
 
-## Aufgaben
-1. ESP-IDF-5.x-Projekt, Ziel `esp32s3`, `sdkconfig.defaults` (PSRAM octal an, Flash 16 MB, Partitionstabelle mit zwei OTA-Slots `ota_0`/`ota_1` + `nvs` + `otadata` + `spiffs`/`littlefs` für Assets).
+## Tasks
+1. ESP-IDF 5.x project, target `esp32s3`, `sdkconfig.defaults` (octal PSRAM on, flash 16 MB, partition table with two OTA slots `ota_0`/`ota_1` + `nvs` + `otadata` + `spiffs`/`littlefs` for assets).
 2. `idf_component.yml`: `lvgl/lvgl` 9.x, `espressif/esp_lvgl_port`, `espressif/esp_lcd_touch_gt911`.
-3. `components/board/`: `board_init()`, Display über `esp_lcd` + `esp_lvgl_port` (DMA, Double-Buffer im PSRAM), Touch als LVGL-Pointer, **Tastatur als LVGL-Keypad-Indev**, **Trackball als LVGL-Encoder-Indev** (Interrupt-basiertes Zählen mit Entprellung), Backlight per LEDC (0–100 %), `board_battery_mv()` und Prozentschätzung.
-4. `main/`: Testseite mit Text, Touch-Koordinaten, letzter Taste, Trackball-Zählern und Akkuspannung.
-   Eine LVGL-Gruppe, damit Trackball und Tastatur Widgets fokussieren können.
-5. CI: Der Firmware-Job aus Phase 01 baut jetzt wirklich (`idf.py build`) und lädt `build/*.bin` als Artefakt hoch.
-6. `firmware/README.md`: Toolchain installieren, bauen, flashen (`idf.py -p <port> flash monitor`), Boot-Modus des T-Deck (Trackball gedrückt halten beim Einstecken bzw. Reset, verifizieren).
+3. `components/board/`: `board_init()`, display via `esp_lcd` + `esp_lvgl_port` (DMA, double buffer in PSRAM), touch as LVGL pointer, **keyboard as LVGL keypad indev**, **trackball as LVGL encoder indev** (interrupt-based counting with debouncing), backlight via LEDC (0–100 %), `board_battery_mv()` and percentage estimate.
+4. `main/`: test page with text, touch coordinates, last key, trackball counters and battery voltage.
+   One LVGL group so that trackball and keyboard can focus widgets.
+5. CI: the firmware job from phase 01 now really builds (`idf.py build`) and uploads `build/*.bin` as an artifact.
+6. `firmware/README.md`: install the toolchain, build, flash (`idf.py -p <port> flash monitor`), T-Deck boot mode (hold the trackball down while plugging in or resetting, verify).
 
-## Akzeptanzkriterien
-- CI-Build grün, Binary-Größe ist im README dokumentiert
-- Auf echter Hardware (Michael testet): Testseite sichtbar, Touch-Koordinaten stimmen mit der Rotation überein, Tasten erscheinen, Trackball zählt, Akkuspannung plausibel
-- `firmware/docs/hardware.md` mit Pin-Tabelle und Quellen-Link
+## Acceptance criteria
+- CI build green, binary size is documented in the README
+- On real hardware (Michael tests): test page visible, touch coordinates match the rotation, keys show up, trackball counts, battery voltage plausible
+- `firmware/docs/hardware.md` with pin table and source link
 
-## Nicht-Ziele
-Kein WLAN und kein MQTT (Phase 06), kein finales UI (Phase 07).
+## Non-goals
+No Wi-Fi and no MQTT (phase 06), no final UI (phase 07).

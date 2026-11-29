@@ -1,20 +1,20 @@
-# Phase 10 – Härtung und Beta
+# Phase 10 – Hardening and beta
 
-Lies zuerst alle Dokumente in `docs/` und verschaffe dir einen Überblick über den gesamten Code.
+First read all documents in `docs/` and get an overview of the entire code.
 
-## Ziel
-Die v0.1.0-Beta ist für die ersten 10–20 OMs bereit.
+## Goal
+The v0.1.0 beta is ready for the first 10–20 OMs.
 
-## Aufgaben
-1. **Review-Durchgang** über das ganze Repo: Secrets (gitleaks, manuell), Lizenz-Header bzw. Attributions vollständig, tote TODOs, Konsistenz von Schema, Doku und Code.
-2. **Lasttest Broker:** Skript, das 200 simulierte WSS-Clients (asyncio) gegen die Compose-Umgebung verbindet, und Messung von CPU, RAM und Bandbreite. Ergebnis in `docs/capacity.md`, mit Hochrechnung für den Upload über Starlink.
-3. **Robustheit Firmware:** 24-h-Dauerlauf-Checkliste (Heap-Verlauf loggen, keine Leaks), Verhalten bei WLAN-Verlust, Broker weg, Cloudflare-Abriss und DNS-Fehler. Watchdog aktiv.
-4. **Robustheit Aggregator:** Ausfall jeder einzelnen Quelle simulieren (Tests), `status.ok` stimmt, die anderen Quellen laufen weiter.
-5. **Doku für Nutzer:** `docs/user-guide.md` auf Deutsch, kurz und mit Screenshots: Flashen, Erststart, Bedienung, Filter, Fehlerbilder. Als Grundlage für einen Artikel auf oeradio.at.
-6. **Datenschutz-Hinweis** `docs/privacy.md`: welche Daten das Gerät sendet (nur MQTT-Verbindung, Client-ID aus MAC-Suffix, keine Telemetrie), was der Server protokolliert.
-7. Release `v0.1.0-beta.1` vorbereiten (Changelog, Release Notes). **Nicht selbst taggen**, sondern Michael bitten.
+## Tasks
+1. **Review pass** over the whole repo: secrets (gitleaks, manual), license headers and attributions complete, dead TODOs, consistency of schema, docs and code.
+2. **Broker load test:** script that connects 200 simulated WSS clients (asyncio) against the compose environment, and measurement of CPU, RAM and bandwidth. Result in `docs/capacity.md`, with a projection for the upload over Starlink.
+3. **Firmware robustness:** 24 h endurance run checklist (log the heap trend, no leaks), behaviour on Wi-Fi loss, broker gone, Cloudflare drop and DNS errors. Watchdog active.
+4. **Aggregator robustness:** simulate the failure of each individual source (tests), `status.ok` is correct, the other sources keep running.
+5. **User docs:** `docs/user-guide.md` in English, short and with screenshots: flashing, first start, operation, filters, error symptoms. As the basis for an article on oeradio.at.
+6. **Privacy notice** `docs/privacy.md`: what data the device sends (only the MQTT connection, client ID from the MAC suffix, no telemetry), what the server logs.
+7. Prepare release `v0.1.0-beta.1` (changelog, release notes). **Do not tag it yourself**, ask Michael instead.
 
-## Akzeptanzkriterien
-- Alle Checklisten abgehakt, Lasttest-Ergebnis dokumentiert
-- User-Guide und Privacy-Dokument vorhanden
-- Offene Punkte als GitHub-Issues formuliert (Liste im PR)
+## Acceptance criteria
+- All checklists ticked off, load test result documented
+- User guide and privacy document present
+- Open points written up as GitHub issues (list in the PR)

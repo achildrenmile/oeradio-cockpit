@@ -65,7 +65,7 @@ class Versions(unittest.TestCase):
         text = release.changelog(["feat: a", "fix(ui): b", "docs: c", "wip", "feat!: d"])
         self.assertEqual(
             text,
-            "## Nicht abwärtskompatibel\n- d\n\n## Neu\n- a\n\n## Behoben\n- b\n\n## Sonstiges\n- c\n",
+            "## Breaking changes\n- d\n\n## New\n- a\n\n## Fixed\n- b\n\n## Other\n- c\n",
         )
 
 

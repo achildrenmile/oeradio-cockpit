@@ -1,16 +1,16 @@
-# NNNN – Titel
+# NNNN – Title
 
 - **Status:** Proposed | Accepted | Superseded by NNNN
-- **Datum:** YYYY-MM-DD
+- **Date:** YYYY-MM-DD
 
-## Kontext
-Welches Problem, welche Rahmenbedingungen?
+## Context
+Which problem, which constraints?
 
-## Entscheidung
-Was wir tun.
+## Decision
+What we do.
 
-## Alternativen
-Was wir verworfen haben und warum.
+## Alternatives
+What we rejected and why.
 
-## Konsequenzen
-Was dadurch leichter bzw. schwerer wird.
+## Consequences
+What this makes easier or harder.
