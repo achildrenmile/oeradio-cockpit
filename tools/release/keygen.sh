@@ -1,8 +1,8 @@
 #!/bin/sh
 # Creates the key that signs updates (ADR 0008). Run once, by the maintainer:
 #   tools/release/keygen.sh [backup-file]
-# The private key goes into the GitHub secret OTA_SIGNING_KEY of this repository and, if given,
-# into the backup file. The public key goes into the firmware and has to be committed.
+# The private key goes into the secret OTA_SIGNING_KEY of the GitHub environment "release" and,
+# if given, into the backup file. The public key goes into the firmware and has to be committed.
 set -eu
 repo=$(cd "$(dirname "$0")/../.." && pwd)
 public="$repo/firmware/components/ota/ota_pubkey.pem"
@@ -23,7 +23,7 @@ umask 077
 work=$(mktemp -d "${XDG_RUNTIME_DIR:-/dev/shm}/otakey.XXXXXX")
 trap 'rm -f "$work/key.pem"; rmdir "$work"' EXIT
 openssl ecparam -name prime256v1 -genkey -noout -out "$work/key.pem"
-(cd "$repo" && gh secret set OTA_SIGNING_KEY <"$work/key.pem")
+(cd "$repo" && gh secret set OTA_SIGNING_KEY --env release <"$work/key.pem")
 if [ -n "$backup" ]; then
     cp "$work/key.pem" "$backup"
     echo "Backup: $backup (keep it offline, never commit it)"

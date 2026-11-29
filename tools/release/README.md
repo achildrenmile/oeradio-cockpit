@@ -4,21 +4,25 @@ Werkzeuge für Releases und Web-Flasher. Hintergrund: [ADR 0008](../../docs/adr/
 
 ## Einmalig einrichten
 
+0. **Schutz im Repository** (Settings): Environment `release`, nutzbar nur vom Branch `main` und von Tags
+   `firmware-v*`; Regeln, die `main` vor Force-Push und Löschen und die Release-Tags vor Verschieben
+   und Löschen schützen.
+
 1. **Schlüssel erzeugen** (macht der Maintainer, braucht `openssl` und `gh`):
 
    ```sh
    tools/release/keygen.sh ~/oeradio-cockpit-ota.key
    ```
 
-   Das legt das GitHub Secret `OTA_SIGNING_KEY` an und schreibt den öffentlichen Schlüssel nach
+   Das legt das Secret `OTA_SIGNING_KEY` im Environment `release` an und schreibt den öffentlichen Schlüssel nach
    `firmware/components/ota/ota_pubkey.pem` (**committen**). Die Sicherung offline aufbewahren.
 2. **Cloudflare Pages:** Projekt `oeradio-cockpit-flasher` anlegen (Direct Upload, Produktions-Branch
    `main`) und die Domain `flash.oeradio.at` zuordnen. Ein API-Token nur mit „Cloudflare Pages: Edit“
    erzeugen.
 
    ```sh
-   gh secret set CLOUDFLARE_API_TOKEN      # fragt nach dem Wert
-   gh secret set CLOUDFLARE_ACCOUNT_ID
+   gh secret set CLOUDFLARE_API_TOKEN --env release      # fragt nach dem Wert
+   gh secret set CLOUDFLARE_ACCOUNT_ID --env release
    # nur bei anderem Projektnamen: gh variable set CLOUDFLARE_PAGES_PROJECT --body <name>
    ```
 
@@ -42,6 +46,15 @@ für den Web-Flasher; dazu `SHA256SUMS` und `release.json`.
 
 `min_version` enthält die älteste Version, die sich über WLAN auf das nächste Release aktualisieren darf.
 Ältere zeigen „bitte über USB flashen“. Anheben, wenn sich Partitionen oder Bootloader ändern.
+
+## Sicherheit
+
+- Die Secrets liegen nur im Environment `release`. Workflows anderer Branches und Pull Requests aus
+  Forks bekommen sie nicht.
+- Actions und das ESP-IDF-Image sind auf Prüfsummen festgelegt. Zum Aktualisieren die neue Prüfsumme
+  eintragen (`gh api repos/<action>/commits/<tag> -q .sha`).
+- Das Cloudflare-Token sieht nur der Deploy-Schritt, npm läuft ohne Installationsskripte.
+- Wer das GitHub-Konto des Maintainers übernimmt, kann trotzdem alles: Zwei-Faktor-Anmeldung nutzen.
 
 ## Tests
 

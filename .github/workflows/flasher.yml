@@ -17,18 +17,16 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'oeradio-cockpit-flasher' }}
+    environment: release  # holds the Cloudflare secrets, only main and release tags may use it
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           ref: main
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7
         with:
           node-version: 22
-      - run: npm ci --no-audit --no-fund
+      # No install scripts: packages must not run code of their own here.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: web
       - name: Download the releases
         env:
@@ -44,7 +42,12 @@ jobs:
         run: |
           python3 tools/release/release.py site --releases releases --out site
           test -f site/vendor/esp-web-tools/install-button.js
+      # The only step that sees the Cloudflare secrets.
       - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'oeradio-cockpit-flasher' }}
         run: |
           if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
             echo "::notice::Cloudflare secrets are missing, site built but not deployed"

@@ -14,14 +14,14 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: espressif/idf:release-v5.5
+    container: espressif/idf@sha256:882e5083f193404e29269856a088a60ce5c50e94eca65dfc079accf96ed1d3e6  # release-v5.5
     strategy:
       matrix:
         include:
           - {board: tdeck, target: esp32s3}
           - {board: touchdown, target: esp32}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
       - name: Check the public key
         run: grep -q "BEGIN PUBLIC KEY" firmware/components/ota/ota_pubkey.pem ||
              { echo "::error::no update key yet, run tools/release/keygen.sh"; exit 1; }
@@ -36,7 +36,7 @@ jobs:
           idf.py -B build -DIDF_TARGET="$TARGET" -DSDKCONFIG=build/sdkconfig \
             -DPROJECT_VER="${TAG#firmware-v}" build
           (cd build && esptool.py --chip "$TARGET" merge_bin -o merged.bin @flash_args)
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
         with:
           name: build-${{ matrix.board }}
           if-no-files-found: error
@@ -49,15 +49,16 @@ jobs:
   publish:
     needs: build
     runs-on: ubuntu-latest
+    environment: release  # holds the signing key, only main and release tags may use it
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           fetch-depth: 0
       - name: Only release what is on main
         run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8
         with:
           pattern: build-*
           path: builds
