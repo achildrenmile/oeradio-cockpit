@@ -1,12 +1,12 @@
-## Was
+## What
 
-## Warum
+## Why
 
-## Wie getestet
+## How it was tested
 
 ## Definition of Done
 
-- [ ] Build bzw. Tests lokal und in der CI grün
-- [ ] Doku aktualisiert (README des Moduls, ggf. ADR, Topic-Doku)
-- [ ] Keine Secrets im Diff
-- [ ] Kurze Zusammenfassung oben: Was, warum, wie getestet
+- [ ] Build and tests green locally and in CI
+- [ ] Documentation updated (module README, ADR and topic documentation where applicable)
+- [ ] No secrets in the diff
+- [ ] Short summary above: what, why, how it was tested

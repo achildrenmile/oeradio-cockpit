@@ -1,45 +1,45 @@
 # Assets
 
-Quellen und Werkzeuge für das Erscheinungsbild der Firmware. Die Lizenz steht in
-[`LICENSE-ASSETS.md`](../LICENSE-ASSETS.md), die Herkunft jeder Datei in
-[`ATTRIBUTION.md`](ATTRIBUTION.md). Fonts und Icons von Dritten behalten ihre eigene Lizenz.
+Sources and tools for the look of the firmware. The license is in
+[`LICENSE-ASSETS.md`](../LICENSE-ASSETS.md), the origin of each file in
+[`ATTRIBUTION.md`](ATTRIBUTION.md). Third-party fonts and icons keep their own license.
 
-| Quelle | Erzeugt (nicht von Hand ändern) |
+| Source | Generates (do not edit by hand) |
 |---|---|
 | `palette.json` | `firmware/main/ui/palette.h` |
-| Inter (im Container geladen) | `firmware/main/ui/fonts/` |
-| Lucide (im Container installiert) | `firmware/main/ui/assets/icons.h` |
-| `source/oeradio-logo.png` | `firmware/main/ui/assets/brand_oeradio.h` (Boot-Splash, Logo der Statusleiste) |
-| Natural Earth (im Container geladen) | `firmware/main/ui/assets/worldmap.h`, `worldmap_wide.h` (480×240) |
+| Inter (downloaded in the container) | `firmware/main/ui/fonts/` |
+| Lucide (installed in the container) | `firmware/main/ui/assets/icons.h` |
+| `source/oeradio-logo.png` | `firmware/main/ui/assets/brand_oeradio.h` (boot splash, status bar logo) |
+| Natural Earth (downloaded in the container) | `firmware/main/ui/assets/worldmap.h`, `worldmap_wide.h` (480×240) |
 
-## Neu bauen
+## Rebuilding
 
 ```sh
 assets/build.sh
 ```
 
-Braucht nur Docker. Der erste Lauf baut das Werkzeug-Image aus `tools/Dockerfile` (Basis-Image,
-Pakete aus npm und PyPI sowie Downloads sind versioniert, Downloads per Prüfsumme gesichert). Die
-Erzeugung selbst läuft ohne Netz und liefert bei gleichen Quellen identische Dateien.
-Die erzeugten Dateien sind eingecheckt, ein Firmware-Build braucht die Werkzeuge also nicht.
+Only Docker is needed. The first run builds the tool image from `tools/Dockerfile` (base image,
+packages from npm and PyPI as well as downloads are version-pinned, downloads secured by checksum). The
+generation itself runs without network access and produces identical files from identical sources.
+The generated files are checked in, so a firmware build does not need the tools.
 
-## Farben
+## Colours
 
-`palette.json` führt unter `contrast` die Text-Hintergrund-Paare mit ihrem Mindestkontrast
-(WCAG AA, 4,5:1). Unterschreitet ein Paar den Wert, bricht der Build ab.
+`palette.json` lists the text/background pairs with their minimum contrast under `contrast`
+(WCAG AA, 4.5:1). If a pair falls below the value, the build fails.
 
-## Schriften
+## Fonts
 
-Größen 12, 16, 24 und 48 px mit ASCII, Latin-1 (Umlaute, ß, °) und typografischen Satzzeichen.
-Andere Zeichen (z. B. Emoji in Mesh-Nachrichten) zeigt die Firmware als „?“. Die Liste steht in
-`tools/build_assets.py` und muss zu `calc_displayable()` passen.
+Sizes 12, 16, 24 and 48 px with ASCII, Latin-1 (umlauts, ß, °) and typographic punctuation.
+The firmware shows other characters (e.g. emoji in mesh messages) as "?". The list is in
+`tools/build_assets.py` and must match `calc_displayable()`.
 
-48 px ist die Uhr und enthält nur Leerzeichen, `-`, `:` und Ziffern (spart rund 80 KB Flash). Wer die
-Größe für anderen Text braucht, erweitert `CLOCK_GLYPHS`.
+48 px is the clock and contains only space, `-`, `:` and digits (saves about 80 KB of flash). If you
+need that size for other text, extend `CLOCK_GLYPHS`.
 
-## Eigenes Branding
+## Your own branding
 
-Der Name „oeradio.at“ und das Logo sind Kennzeichen. Forks, die Geräte verteilen, bauen mit
-`BRANDING=generic` (siehe [`firmware/README.md`](../firmware/README.md#branding)) oder ersetzen
-`source/oeradio-logo.png` durch eigene Grafik. Der Ausschnitt für das kleine Logo (nur das Radio,
-ohne Schriftzug) ist in `tools/build_assets.py` auf die oeradio.at-Datei abgestimmt.
+The name "oeradio.at" and the logo are identifying marks. Forks that distribute devices build with
+`BRANDING=generic` (see [`firmware/README.md`](../firmware/README.md#branding)) or replace
+`source/oeradio-logo.png` with their own graphic. The crop for the small logo (only the radio,
+without the lettering) in `tools/build_assets.py` is tuned to the oeradio.at file.

@@ -1,6 +1,6 @@
 # Schemas v1
 
-Hier liegen die JSON Schemas der MQTT-Nachrichten, also der Vertrag zwischen Aggregator und Firmware.
-Sie werden aus den pydantic-Modellen des Aggregators generiert und nicht von Hand bearbeitet.
-Neu erzeugen: `uv run python -m cockpit schemas export` im Verzeichnis `aggregator/`.
-Die Erklärung der Felder steht in [`docs/mqtt-topics.md`](../../docs/mqtt-topics.md).
+This directory holds the JSON Schemas of the MQTT messages, i.e. the contract between aggregator and firmware.
+They are generated from the aggregator's pydantic models and are not edited by hand.
+Regenerate: `uv run python -m cockpit schemas export` in the `aggregator/` directory.
+The fields are explained in [`docs/mqtt-topics.md`](../../docs/mqtt-topics.md).

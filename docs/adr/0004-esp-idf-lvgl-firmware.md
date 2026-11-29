@@ -1,18 +1,18 @@
-# 0004 – Firmware mit ESP-IDF und LVGL 9
+# 0004 – Firmware with ESP-IDF and LVGL 9
 
 - **Status:** Accepted
-- **Datum:** 2026-11-27
+- **Date:** 2026-11-27
 
-## Kontext
-Der T-Deck v1 (ESP32-S3) soll eine verteilbare, OTA-fähige Firmware mit Touch, Tastatur und Trackball bekommen. Die Optionen waren ESPHome+LVGL, Arduino/PlatformIO und natives ESP-IDF.
+## Context
+The T-Deck v1 (ESP32-S3) is to get distributable, OTA-capable firmware with touch, keyboard and trackball. The options were ESPHome+LVGL, Arduino/PlatformIO and native ESP-IDF.
 
-## Entscheidung
-Natives ESP-IDF 5.x mit `esp_lvgl_port` und LVGL 9, Abhängigkeiten über die ESP Component Registry, CI über die offiziellen ESP-IDF-Container bzw. `espressif/esp-idf-ci-action`.
+## Decision
+Native ESP-IDF 5.x with `esp_lvgl_port` and LVGL 9, dependencies via the ESP Component Registry, CI via the official ESP-IDF containers or `espressif/esp-idf-ci-action`.
 
-## Alternativen
-- ESPHome: schnell, aber eigene Seitenlogik, Tastatur und Trackball sowie das Branding sind mühsam. Für ein Community-Produkt zu unflexibel.
-- Arduino/PlatformIO: Die offizielle PlatformIO-Plattform hinkt bei Arduino-Core 3.x hinterher (Fork nötig). WSS-MQTT und OTA laufen ohnehin über IDF-Komponenten.
+## Alternatives
+- ESPHome: fast, but its own page logic, keyboard and trackball as well as the branding are laborious. Too inflexible for a community product.
+- Arduino/PlatformIO: the official PlatformIO platform lags behind on Arduino core 3.x (fork required). WSS MQTT and OTA run on IDF components anyway.
 
-## Konsequenzen
-- `esp-mqtt` (WSS), `esp_crt_bundle`, `esp_https_ota` und NVS sind native Bausteine
-- Etwas mehr Boilerplate bei der Hardware-Initialisierung. Pins kommen aus dem LilyGO-Repo und sind zu verifizieren.
+## Consequences
+- `esp-mqtt` (WSS), `esp_crt_bundle`, `esp_https_ota` and NVS are native building blocks
+- Somewhat more boilerplate for hardware initialisation. Pins come from the LilyGO repo and must be verified.

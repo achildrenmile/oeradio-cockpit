@@ -1,13 +1,13 @@
-# Sicherheit
+# Security
 
-## Sicherheitsprobleme melden
+## Reporting security problems
 
-Bitte **kein öffentliches Issue** anlegen. Nutze das private Meldeformular von GitHub
-(Private Vulnerability Reporting): Reiter **Security** → **Report a vulnerability**.
+Please **do not open a public issue**. Use GitHub's private reporting form
+(Private Vulnerability Reporting): tab **Security** → **Report a vulnerability**.
 
-Hilfreich sind: betroffene Komponente (Firmware, Aggregator, Deploy), Version oder Commit,
-Schritte zum Nachstellen und die möglichen Auswirkungen. Bitte keine echten Zugangsdaten mitschicken.
+Helpful information: affected component (firmware, aggregator, deploy), version or commit,
+steps to reproduce and the possible impact. Please do not include real credentials.
 
-## Unterstützte Versionen
+## Supported versions
 
-Das Projekt ist in einer frühen Phase (v0.x). Korrekturen gibt es nur für den aktuellen Stand.
+The project is at an early stage (v0.x). Fixes are only provided for the current state.

@@ -1,23 +1,23 @@
-# Phase 08 – Branding-Assets
+# Phase 08 – Branding assets
 
-Lies zuerst `CLAUDE.md` und `LICENSE-ASSETS.md`.
+First read `CLAUDE.md` and `LICENSE-ASSETS.md`.
 
-## Voraussetzung
-Michael legt das oeradio.at-Logo als Vektor (SVG) und die Website-Farben nach `assets/source/`.
-Fehlt das, frage nach und arbeite bis dahin mit neutralen Platzhaltern (Text „oeradio.at“).
+## Prerequisite
+Michael puts the oeradio.at logo as a vector (SVG) and the website colours into `assets/source/`.
+If that is missing, ask, and until then work with neutral placeholders (text "oeradio.at").
 
-## Ziel
-Alle grafischen Bausteine für die Firmware, reproduzierbar aus den Quellen gebaut.
+## Goal
+All graphical building blocks for the firmware, built reproducibly from the sources.
 
-## Aufgaben
-1. `assets/palette.json`: Primär-, Akzent-, Hintergrund-, Text- und Warnfarben aus der oeradio.at-Website (dunkles Theme für das Shack, ausreichend Kontrast auf IPS, WCAG-AA für Text prüfen). Daraus `firmware/main/ui/palette.h` generieren.
-2. **Fonts:** eine gut lesbare Open-Source-Schrift (z. B. Inter oder Atkinson Hyperlegible, SIL OFL; Lizenzdatei daneben legen) in den Größen 12/16/24/48 px, mit Glyph-Bereich ASCII + Latin-1 (**Umlaute, ß, °**) und einigen Symbolen. Konvertierung mit `lv_font_conv` als Skript `assets/build.sh`, Ausgabe nach `firmware/main/ui/fonts/`.
-3. **Icons:** Seiten-Icons 24 px (Uhr, Sonne/Band, Baum/POTA, Antenne/DX, Mesh, Zeitung, Zahnrad) plus Statusicons (WLAN-Stufen, Wolke an/aus, Akku-Stufen). Eigene SVGs oder ein Icon-Set mit kompatibler Lizenz (in `assets/ATTRIBUTION.md` vermerken), konvertiert ins LVGL-Bildformat.
-4. **Boot-Splash** 320×240 und kleines Logo für die Statusleiste. Build-Option `BRANDING=oeradio|generic` (Kconfig), damit Forks ohne oeradio.at-Logo bauen können.
-5. **Weltkarte** für die Graulinie: gemeinfreie Quelle (z. B. Natural Earth), auf 320×~160 gerendert, 2–4 Farben, im LVGL-Format.
-6. `assets/README.md`: wie man die Assets neu baut und welche Lizenz für was gilt.
+## Tasks
+1. `assets/palette.json`: primary, accent, background, text and warning colours from the oeradio.at website (dark theme for the shack, sufficient contrast on IPS, check WCAG AA for text). Generate `firmware/main/ui/palette.h` from it.
+2. **Fonts:** a highly legible open-source typeface (e.g. Inter or Atkinson Hyperlegible, SIL OFL; put the license file next to it) in the sizes 12/16/24/48 px, with glyph range ASCII + Latin-1 (**umlauts, ß, °**) and a few symbols. Conversion with `lv_font_conv` as the script `assets/build.sh`, output to `firmware/main/ui/fonts/`.
+3. **Icons:** page icons 24 px (clock, sun/band, tree/POTA, antenna/DX, mesh, newspaper, gear) plus status icons (Wi-Fi levels, cloud on/off, battery levels). Own SVGs or an icon set with a compatible license (note it in `assets/ATTRIBUTION.md`), converted to the LVGL image format.
+4. **Boot splash** 320×240 and a small logo for the status bar. Build option `BRANDING=oeradio|generic` (Kconfig) so that forks can build without the oeradio.at logo.
+5. **World map** for the greyline: public domain source (e.g. Natural Earth), rendered to 320×~160, 2–4 colours, in LVGL format.
+6. `assets/README.md`: how to rebuild the assets and which license applies to what.
 
-## Akzeptanzkriterien
-- `assets/build.sh` baut alles reproduzierbar (Tools im Skript bzw. in einem Container gepinnt)
-- Firmware baut mit `BRANDING=oeradio` und mit `BRANDING=generic`
-- `assets/ATTRIBUTION.md` vollständig
+## Acceptance criteria
+- `assets/build.sh` builds everything reproducibly (tools pinned in the script or in a container)
+- Firmware builds with `BRANDING=oeradio` and with `BRANDING=generic`
+- `assets/ATTRIBUTION.md` complete

@@ -1,36 +1,36 @@
-# Phase 07 – Firmware: Seiten (UI)
+# Phase 07 – Firmware: pages (UI)
 
-Lies zuerst `CLAUDE.md`, `docs/mqtt-topics.md` (Abschnitt „Firmware-Verhalten bei fehlenden Daten“), den Code aus Phase 05 und 06 sowie `assets/` (falls Phase 08 schon gemergt ist, sonst Platzhalter verwenden).
+First read `CLAUDE.md`, `docs/mqtt-topics.md` (section "Firmware behaviour with missing data"), the code from phases 05 and 06, and `assets/` (if phase 08 has already been merged, otherwise use placeholders).
 
-## Ziel
-Die sieben MVP-Seiten auf 320×240, bedienbar per Touch-Swipe, Trackball und Tastatur, im oeradio.at-Look.
+## Goal
+The seven MVP pages on 320×240, operable by touch swipe, trackball and keyboard, in the oeradio.at look.
 
-## UI-Rahmen
-- **Statusleiste** oben (ca. 20 px): Rufzeichen, Seitenname, WLAN, MQTT, Server, UTC-Uhr, Akku
-- **Seitenwechsel:** horizontaler Swipe (`lv_tileview`), Trackball links/rechts, Tastatur `1`–`7` als Direktwahl, `s` für Einstellungen
-- **Scrollen in Listen:** Trackball hoch/runter, Klick öffnet die Detailansicht, `Esc`/Backspace schließt sie
-- **Theme:** zentrales `ui/theme.c` mit Farben und Fonts aus `assets/`. Strings zentral in `ui/strings_de.h`
-- **Datenalter:** Jede Seite zeigt Daten, die älter als 3 × Intervall sind, gedimmt mit „Stand HH:MM UTC“
-- **Neu zeichnen nur bei Änderung** des Store-Versionszählers, ein LVGL-Timer prüft 2× pro Sekunde
+## UI frame
+- **Status bar** at the top (approx. 20 px): callsign, page name, Wi-Fi, MQTT, server, UTC clock, battery
+- **Page switching:** horizontal swipe (`lv_tileview`), trackball left/right, keyboard `1`–`7` for direct selection, `s` for settings
+- **Scrolling in lists:** trackball up/down, click opens the detail view, `Esc`/Backspace closes it
+- **Theme:** central `ui/theme.c` with colours and fonts from `assets/`. Strings central in `ui/strings_de.h`
+- **Data age:** every page shows data older than 3 × interval dimmed, with "Stand HH:MM UTC" ("as of HH:MM UTC")
+- **Redraw only on change** of the store version counter; an LVGL timer checks twice per second
 
-## Seiten
-1. **Uhr:** UTC groß, Lokalzeit darunter, Datum, Locator. Sonnenauf- und -untergang für den Locator lokal berechnet (NOAA-Algorithmus, eigene kleine C-Funktion mit Host-Test). Graulinie als vereinfachte Weltkarte (vorgerendertes, kleines Bitmap aus `assets/`, Tag/Nacht-Overlay berechnet, eigener Standort markiert).
-2. **Band:** SFI, K und A groß mit Farbcodierung (K ≥ 5 rot), Bandtabelle Tag/Nacht als Ampel, X-Ray und Sonnenwind klein.
-3. **POTA:** Liste (Rufzeichen, Referenz, Frequenz, Mode, Alter in Minuten), Filter aus den Einstellungen, Detailansicht mit Parkname, Region, Kommentar und Spotter. OE-Spots hervorgehoben.
-4. **DX:** Liste (DX, Frequenz, Mode, DXCC, Alter), Filter, Detailansicht mit Kommentar und Spotter.
-5. **Mesh:** Nodes und Repeater online groß, letzte öffentliche Nachrichten, Top-Repeater.
-6. **News:** Liste der Titel, Detailansicht mit **QR-Code** der URL (`lv_qrcode`).
-7. **Einstellungen:** aus Phase 06 in den Rahmen integriert.
+## Pages
+1. **Clock:** UTC large, local time below, date, locator. Sunrise and sunset for the locator computed locally (NOAA algorithm, own small C function with host test). Greyline as a simplified world map (pre-rendered, small bitmap from `assets/`, day/night overlay computed, own location marked).
+2. **Band:** SFI, K and A large with colour coding (K ≥ 5 red), day/night band table as a traffic light, X-ray and solar wind small.
+3. **POTA:** list (callsign, reference, frequency, mode, age in minutes), filters from the settings, detail view with park name, region, comment and spotter. OE spots highlighted.
+4. **DX:** list (DX, frequency, mode, DXCC, age), filters, detail view with comment and spotter.
+5. **Mesh:** nodes and repeaters online large, latest public messages, top repeaters.
+6. **News:** list of titles, detail view with a **QR code** of the URL (`lv_qrcode`).
+7. **Settings:** from phase 06, integrated into the frame.
 
-Zusätzlich: **Boot-Splash** (Logo aus `assets/`, Version, „73 de <Rufzeichen>“, ca. 1,5 s oder bis WLAN steht).
+In addition: **boot splash** (logo from `assets/`, version, "73 de <callsign>", approx. 1.5 s or until Wi-Fi is up).
 
-## Qualität
-- Speicher: LVGL-Heap im PSRAM, keine Allokationen im Render-Pfad pro Frame
-- Flüssigkeit: Swipe ohne sichtbares Ruckeln, sonst Animationen reduzieren
-- Host-Tests für die Rechenfunktionen (Sonnenzeiten, Locator → Lat/Lon, Bandzuordnung aus kHz, Altersformatierung)
-- Screenshots aller Seiten über den LVGL-Snapshot per Serial-Kommando oder aus dem LVGL-PC-Simulator (SDL) nach `docs/screenshots/`
+## Quality
+- Memory: LVGL heap in PSRAM, no per-frame allocations in the render path
+- Smoothness: swipe without visible stutter, otherwise reduce animations
+- Host tests for the calculation functions (sun times, locator → lat/lon, band assignment from kHz, age formatting)
+- Screenshots of all pages via LVGL snapshot by serial command or from the LVGL PC simulator (SDL) into `docs/screenshots/`
 
-## Akzeptanzkriterien
-- Alle Seiten mit Demo-Daten aus der Compose-Umgebung bedienbar, die Screenshots liegen im Repo
-- Bedienung komplett ohne Touch möglich (Trackball und Tastatur)
-- CI grün inkl. Host-Tests
+## Acceptance criteria
+- All pages usable with demo data from the compose environment, the screenshots are in the repo
+- Fully operable without touch (trackball and keyboard)
+- CI green including host tests

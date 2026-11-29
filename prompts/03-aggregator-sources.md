@@ -1,27 +1,27 @@
-# Phase 03 – Aggregator-Datenquellen
+# Phase 03 – Aggregator data sources
 
-Lies zuerst `CLAUDE.md`, `docs/mqtt-topics.md`, `aggregator/README.md` und den Code aus Phase 02.
+First read `CLAUDE.md`, `docs/mqtt-topics.md`, `aggregator/README.md` and the code from phase 02.
 
-## Ziel
-Echte Datenquellen für Solar, POTA, DX-Cluster, News und Mesh, jede robust, höflich zur Quelle und mit Tests gegen aufgezeichnete Fixtures.
+## Goal
+Real data sources for solar, POTA, DX cluster, news and mesh, each robust, polite to the source and tested against recorded fixtures.
 
-## Allgemeine Regeln
-- **Recherchiere die aktuellen Endpunkte und Formate selbst** (Web), statt dich auf Erinnerung zu verlassen. Dokumentiere sie in `aggregator/docs/sources.md` mit Datum.
-- Pro Quelle: Fixture-Dateien unter `tests/fixtures/<quelle>/` (echte Beispielantwort, gekürzt), Parser-Tests mit `respx` bzw. einem Fake-Stream
-- `User-Agent: oeradio-cockpit/<version> (+https://oeradio.at)`, Timeouts, Backoff bei Fehlern, Intervall-Defaults aus `docs/architecture.md`
-- Jede Quelle einzeln per Konfiguration aktivierbar
+## General rules
+- **Research the current endpoints and formats yourself** (web) instead of relying on memory. Document them in `aggregator/docs/sources.md` with a date.
+- Per source: fixture files under `tests/fixtures/<source>/` (real example response, shortened), parser tests with `respx` or a fake stream
+- `User-Agent: oeradio-cockpit/<version> (+https://oeradio.at)`, timeouts, backoff on errors, interval defaults from `docs/architecture.md`
+- Each source can be enabled individually via configuration
 
-## Quellen
-1. **solar** – hamqsl.com Solar-XML (N0NBH): SFI, SSN, A, K, X-Ray, Sonnenwind, HF-Bandbedingungen Tag/Nacht, VHF-Hinweise → Modell `Solar`. XML mit `defusedxml` parsen.
-2. **pota** – POTA-Spot-API (aktive Spots): Filter auf Europa per Präfixliste (konfigurierbar), Sortierung Kärnten (`AT-KA`) zuerst, dann übriges Österreich (`AT`), dann die konfigurierten Nachbarn (Default `DE`, `IT`, `SI`, `HU`, `CZ`, `SK`, `CH`; POTA-Codes, `locationDesc` kann mehrere Orte mit Komma getrennt enthalten), Bandableitung aus der Frequenz (eigene Bandtabelle `cockpit/bands.py`, IARU Region 1), Kürzung auf `max`.
-3. **dx** – DX-Cluster per Telnet (asyncio-Streams): Host, Port und Login-Rufzeichen konfigurierbar (Default-Rufzeichen aus Env, **nicht** im Code). Spot-Zeilen (`DX de …`) parsen, Mode aus Frequenz und Kommentar heuristisch, DXCC-Name über eine Präfix-Tabelle (Lizenz der Tabelle prüfen und in `sources.md` vermerken, z. B. cty.dat von AD1C), Dedupe 5 min, Bündelung 15 s, automatischer Reconnect.
-4. **news** – oeradio.at-Feed: URL konfigurierbar. RSS/Atom mit `feedparser`, alternativ JSON. Max. 8 Einträge, Titel max. 90 Zeichen.
-5. **mesh** – MeshCore Observer: Subscribe auf den bestehenden Observer-Broker (Host, Topics und Credentials konfigurierbar, eigene Client-Instanz). Zählt Nodes und Repeater, die innerhalb eines konfigurierbaren Fensters gesehen wurden, und hält die letzten Nachrichten **nur aus öffentlichen Kanälen** (Whitelist der Kanalnamen in der Konfiguration). Das Topic-Format des Observers ist zu Beginn unbekannt: Baue einen austauschbaren Parser mit Adapter-Interface und einen Adapter auf Basis eines Beispiel-Dumps, den Michael liefert. Bis dahin Fixture plus TODO und eine klare Fehlermeldung in den Logs.
+## Sources
+1. **solar** – hamqsl.com solar XML (N0NBH): SFI, SSN, A, K, X-ray, solar wind, HF band conditions day/night, VHF notes → model `Solar`. Parse XML with `defusedxml`.
+2. **pota** – POTA spot API (active spots): filter to Europe by prefix list (configurable), sort Carinthia (`AT-KA`) first, then the rest of Austria (`AT`), then the configured neighbours (default `DE`, `IT`, `SI`, `HU`, `CZ`, `SK`, `CH`; POTA codes, `locationDesc` can contain several comma-separated locations), derive the band from the frequency (own band table `cockpit/bands.py`, IARU Region 1), truncate to `max`.
+3. **dx** – DX cluster via Telnet (asyncio streams): host, port and login callsign configurable (default callsign from env, **not** in the code). Parse spot lines (`DX de …`), determine the mode heuristically from frequency and comment, DXCC name via a prefix table (check the table's license and note it in `sources.md`, e.g. cty.dat by AD1C), dedupe 5 min, bundling 15 s, automatic reconnect.
+4. **news** – oeradio.at feed: URL configurable. RSS/Atom with `feedparser`, alternatively JSON. Max. 8 entries, title max. 90 characters.
+5. **mesh** – MeshCore Observer: subscribe to the existing observer broker (host, topics and credentials configurable, separate client instance). Counts nodes and repeaters seen within a configurable window, and keeps the latest messages **only from public channels** (allowlist of channel names in the configuration). The observer's topic format is unknown at the start: build a swappable parser with an adapter interface and an adapter based on an example dump that Michael supplies. Until then, a fixture plus TODO and a clear error message in the logs.
 
-## Akzeptanzkriterien
-- Alle Tests grün, Parser-Abdeckung ≥ 90 %
-- `COCKPIT_SOURCES=solar,pota,dx,news` gegen die echten Dienste lokal: Topics füllen sich, `status.ok` stimmt
-- `aggregator/docs/sources.md` beschreibt jede Quelle (URL, Format, Intervall, Lizenz/Nutzungsbedingungen)
+## Acceptance criteria
+- All tests green, parser coverage ≥ 90 %
+- `COCKPIT_SOURCES=solar,pota,dx,news` locally against the real services: topics fill up, `status.ok` is correct
+- `aggregator/docs/sources.md` describes each source (URL, format, interval, license/terms of use)
 
-## Nicht-Ziele
-Keine Persistenz und keine Datenbank. Der Zustand lebt im Speicher und in den Retained Messages.
+## Non-goals
+No persistence and no database. State lives in memory and in the retained messages.

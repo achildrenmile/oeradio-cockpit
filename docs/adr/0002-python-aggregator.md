@@ -1,17 +1,17 @@
 # 0002 – Aggregator in Python
 
 - **Status:** Accepted
-- **Datum:** 2026-11-27
+- **Date:** 2026-11-27
 
-## Kontext
-Der Aggregator holt heterogene Quellen (XML, REST, Telnet, MQTT, RSS) und publiziert normalisiertes JSON. Zur Wahl standen .NET und Python.
+## Context
+The aggregator fetches heterogeneous sources (XML, REST, Telnet, MQTT, RSS) and publishes normalised JSON. The candidates were .NET and Python.
 
-## Entscheidung
-Python 3.12 mit asyncio, `aiomqtt`, `httpx`, `pydantic` v2, `uv`, `ruff`, `pytest`. Die JSON Schemas für die Firmware werden aus den pydantic-Modellen generiert.
+## Decision
+Python 3.12 with asyncio, `aiomqtt`, `httpx`, `pydantic` v2, `uv`, `ruff`, `pytest`. The JSON Schemas for the firmware are generated from the pydantic models.
 
-## Alternativen
-- .NET: vertraut, robust, aber das Ham-Radio-Ökosystem (Cluster-Parser, Feeds, Beispiele) ist überwiegend Python, und die Community kann leichter beitragen.
+## Alternatives
+- .NET: familiar and robust, but the ham radio ecosystem (cluster parsers, feeds, examples) is mostly Python, and the community can contribute more easily.
 
-## Konsequenzen
-- Sehr niedrige Einstiegshürde für Beiträge aus der Community
-- Typdisziplin über `mypy --strict` und pydantic sicherstellen
+## Consequences
+- Very low barrier to entry for community contributions
+- Ensure type discipline with `mypy --strict` and pydantic

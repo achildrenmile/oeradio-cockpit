@@ -1,68 +1,69 @@
 # oeradio-cockpit
 
-**Ham-Radio-Cockpit für den LilyGO T-Deck und den ESP32 TouchDown – gebrandet für [oeradio.at](https://oeradio.at).**
+**A ham radio cockpit for the LilyGO T-Deck and the ESP32 TouchDown – branded for [oeradio.at](https://oeradio.at).**
 
-Ein kleines Shack-Display, das neben dem Funkgerät steht und auf einen Blick zeigt, was los ist:
-Bandzustand, POTA-Spots, DX-Cluster, MeshCore-Aktivität in Kärnten, oeradio.at-News und
-UTC/Graulinie. Die Daten bereitet ein zentraler Aggregator auf und verteilt sie per MQTT über
-WebSocket (WSS) an alle Geräte der Community.
+A small shack display that sits next to the radio and shows at a glance what is going on:
+band conditions, POTA spots, DX cluster, MeshCore activity in Carinthia, oeradio.at news and
+UTC/grey line. A central aggregator prepares the data and distributes it via MQTT over
+WebSocket (WSS) to all devices in the community.
 
-> *English summary:* A community ham radio dashboard for the LilyGO T-Deck (ESP32-S3, WiFi).
+> *In short:* A community ham radio dashboard for the LilyGO T-Deck and the ESP32 TouchDown (WiFi).
 > A central Python aggregator publishes solar/band, POTA, DX cluster, MeshCore and news data
 > as retained MQTT messages; devices subscribe read-only via MQTT-over-WSS through Cloudflare.
 
 ## Status
 
-🚧 **Planung / Aufbau (v0.x).** Siehe [`docs/architecture.md`](docs/architecture.md) und die
-Build-Prompts unter [`prompts/`](prompts/).
+🚧 **Beta (0.1.0).** Only the ESP32 TouchDown is tested on real hardware, the T-Deck build is
+untested. See [`docs/architecture.md`](docs/architecture.md) and the
+build prompts under [`prompts/`](prompts/).
 
-## Installieren
+## Installation
 
-Ohne Toolchain im Browser: [flash.oeradio.at](https://flash.oeradio.at) (Chrome oder Edge, USB-Kabel).
-Derzeit gibt es nur Beta-Versionen. Spätere Versionen holt sich das Gerät nach Bestätigung selbst über
-WLAN, für Betas muss das auf der Update-Seite eingeschaltet sein. Bekanntes Problem mit dem TouchDown
-unter Linux: [`firmware/README.md`](firmware/README.md#flashen).
+No toolchain needed, right in the browser: [flash.oeradio.at](https://flash.oeradio.at) (Chrome or Edge, USB cable).
+There are currently only beta versions. The device fetches later versions itself over WiFi once you
+confirm; for betas this has to be switched on on the update page. Known problem with the TouchDown
+under Linux: [`firmware/README.md`](firmware/README.md#flashing).
 
-## Komponenten
+## Components
 
-| Verzeichnis | Inhalt |
+| Directory | Contents |
 |---|---|
-| `firmware/` | ESP-IDF-Firmware für T-Deck v1 und ESP32 TouchDown (LVGL 9, esp-mqtt über WSS) |
-| `aggregator/` | Python-Dienst: holt Datenquellen, publiziert JSON nach MQTT |
-| `schemas/` | Topic- und Nachrichten-Vertrag (JSON Schema, versioniert) |
-| `deploy/` | Kustomize-Basis: Mosquitto, Aggregator, cloudflared (Referenz für GitOps) |
-| `assets/` | Branding: Logo, Fonts, Icons (CC BY 4.0) |
-| `web/` | Web-Flasher (ESP Web Tools) für `flash.oeradio.at` |
-| `docs/` | Architektur, ADRs, Topic-Doku |
+| `firmware/` | ESP-IDF firmware for T-Deck v1 and ESP32 TouchDown (LVGL 9, esp-mqtt over WSS) |
+| `aggregator/` | Python service: fetches data sources, publishes JSON to MQTT |
+| `schemas/` | Topic and message contract (JSON Schema, versioned) |
+| `deploy/` | Kustomize base: Mosquitto, aggregator, cloudflared (reference for GitOps) |
+| `assets/` | Branding: logo, fonts, icons (CC BY 4.0) |
+| `web/` | Web flasher (ESP Web Tools) for `flash.oeradio.at` |
+| `docs/` | Architecture, ADRs, topic documentation |
 
-## Seiten (MVP)
+## Pages (MVP)
 
-1. **Uhr:** UTC und Lokalzeit, Graulinie, Sonnenauf- und -untergang (offline berechnet)
-2. **Bandzustand:** SFI, K- und A-Index, Bandampel Tag/Nacht
-3. **POTA:** Live-Spots, Filter OE und Nachbarländer, Detailansicht
-4. **DX-Cluster:** Spots gefiltert nach Band und Mode
-5. **Mesh:** CarinthiaMesh-Aktivität über den oeradio.at MeshCore Observer
-6. **News:** neueste oeradio.at-Artikel
-7. **Einstellungen:** Rufzeichen, Locator, mehrere WLANs, Filter
+1. **Clock:** UTC and local time, grey line, sunrise and sunset (calculated offline)
+2. **Band conditions:** SFI, K and A index, day/night band traffic lights
+3. **POTA:** live spots, filter for OE and neighbouring countries, detail view
+4. **DX cluster:** spots filtered by band and mode
+5. **Mesh:** CarinthiaMesh activity via the oeradio.at MeshCore Observer
+6. **News:** latest oeradio.at articles
+7. **Settings:** callsign, locator, multiple WiFi networks, filters
 
 ## Hardware
 
-- LilyGO **T-Deck v1** (ESP32-S3, 16 MB Flash, 8 MB PSRAM, 2,8" 320×240 Touch, Tastatur, Trackball)
-- Alternativ **ESP32 TouchDown** (ESP32, 4 MB Flash, 3,5" 480×320 Touch)
-- Nur WLAN, kein LoRa erforderlich
+- LilyGO **T-Deck v1** (ESP32-S3, 16 MB flash, 8 MB PSRAM, 2.8" 320×240 touch, keyboard, trackball)
+- Alternatively **ESP32 TouchDown** (ESP32, 4 MB flash, 3.5" 480×320 touch)
+- WiFi only, no LoRa required
 
-**Teststand:** Auf echter Hardware wird derzeit **nur der ESP32 TouchDown** getestet. Der T-Deck und
-andere Hardware sind **noch offen**: Der Build läuft in der CI, aber ob alles am Gerät funktioniert,
-muss selbst getestet werden. Rückmeldungen sind willkommen.
+**Test status:** At present **only the ESP32 TouchDown** is tested on real hardware. The T-Deck and
+other hardware are **still open**: the build runs in CI, but whether everything works on the device
+is something you have to test yourself. Feedback is welcome.
 
-## Mitmachen
+## Contributing
 
-Siehe [`CONTRIBUTING.md`](CONTRIBUTING.md). Sicherheitsprobleme bitte wie in [`SECURITY.md`](SECURITY.md) melden.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). Please report security problems as described in [`SECURITY.md`](SECURITY.md).
 
-## Lizenz
+## License
 
 - Code: [MIT](LICENSE)
-- Branding-Assets unter `assets/` (Logo, Grafiken): [CC BY 4.0](LICENSE-ASSETS.md)
-- Das Logo und der Name „oeradio.at“ sind Kennzeichen von oeradio.at. Forks bitte mit eigenem Branding.
+- Branding assets under `assets/` (logo, graphics): [CC BY 4.0](LICENSE-ASSETS.md)
+- The logo and the name "oeradio.at" are identifying marks of oeradio.at. Forks, please use your own branding.
 
 73 de OE8YML

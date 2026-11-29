@@ -1,17 +1,17 @@
 # Deploy
 
-Referenz für Mosquitto, Aggregator und cloudflared. Das produktive Deployment liegt in einem privaten
-GitOps-Repo, das diese Basis referenziert. Hintergrund: ADR [0001](../docs/adr/0001-mqtt-over-wss-via-cloudflare-tunnel.md),
+Reference for Mosquitto, aggregator and cloudflared. The production deployment lives in a private
+GitOps repo that references this base. Background: ADR [0001](../docs/adr/0001-mqtt-over-wss-via-cloudflare-tunnel.md),
 [0003](../docs/adr/0003-read-only-public-broker.md), [0006](../docs/adr/0006-relocatable-broker.md).
 
-| Verzeichnis | Inhalt |
+| Directory | Contents |
 |---|---|
-| `mosquitto/` | Broker-Konfiguration und ACLs |
-| `base/` | Kustomize-Basis (Namespace `oeradio-cockpit`) |
-| `compose/` | lokaler Test mit Demo-Daten |
-| `scripts/ws-smoke.py` | prüft die Geräteseite des Brokers |
+| `mosquitto/` | Broker configuration and ACLs |
+| `base/` | Kustomize base (namespace `oeradio-cockpit`) |
+| `compose/` | local test with demo data |
+| `scripts/ws-smoke.py` | checks the device side of the broker |
 
-## Lokal testen
+## Local testing
 
 ```sh
 docker compose -f deploy/compose/docker-compose.yml up -d --build
@@ -19,44 +19,44 @@ MQTT_WRITER_PASSWORD=local-test-only uv run deploy/scripts/ws-smoke.py ws://loca
 docker compose -f deploy/compose/docker-compose.yml down -v
 ```
 
-Für Tests mit einem T-Deck im LAN den Port auch nach außen öffnen (nur lesender Listener, Demo-Daten):
+For tests with a T-Deck on the LAN, also open the port to the outside (read-only listener, demo data):
 
 ```sh
 COCKPIT_WS_BIND=0.0.0.0 docker compose -f deploy/compose/docker-compose.yml up -d --build
 ```
 
-Am Gerät unter Einstellungen → Erweitert als Broker `ws://<lan-ip>:9001` eintragen.
+On the device, enter `ws://<lan-ip>:9001` as the broker under Einstellungen → Erweitert (Settings → Advanced).
 
 ## Broker
 
-| Listener | Zugriff | Auth |
+| Listener | Access | Auth |
 |---|---|---|
-| 1883 | nur Cluster-intern, User `aggregator` schreibt | Passwortdatei |
-| 9001 (WebSocket) | Geräte, **nur lesen** | anonym (Default) oder User `device` |
+| 1883 | cluster-internal only, user `aggregator` writes | password file |
+| 9001 (WebSocket) | devices, **read only** | anonymous (default) or user `device` |
 
-Die Auth ist pro Listener gebunden (`plugin_use`). Die globalen Optionen `password_file`/`acl_file`
-würden den Schreib-Login auch am öffentlichen Listener gültig machen. Braucht Mosquitto ≥ 2.1.
+Auth is bound per listener (`plugin_use`). The global options `password_file`/`acl_file`
+would make the write login valid on the public listener too. Requires Mosquitto ≥ 2.1.
 
-Geräte-Variante B (gemeinsamer User): in `mosquitto.conf` die markierten Zeilen umschalten und
-`device.passwd` ins Secret `mosquitto-auth` aufnehmen.
+Device variant B (shared user): toggle the marked lines in `mosquitto.conf` and add
+`device.passwd` to the secret `mosquitto-auth`.
 
-Client-IDs gelten über alle Listener. Wer eine ID kennt, kann diesen Client trennen. Der Aggregator
-und die Firmware nutzen deshalb IDs mit Zufallsanteil.
+Client IDs apply across all listeners. Anyone who knows an ID can disconnect that client. The aggregator
+and the firmware therefore use IDs with a random part.
 
-## Ins GitOps-Repo einbinden
+## Including it in the GitOps repo
 
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - https://github.com/achildrenmile/oeradio-cockpit//deploy/base?ref=<commit-oder-tag>
-  - secrets.enc.yaml   # eigene, verschlüsselte Secrets
+  - https://github.com/achildrenmile/oeradio-cockpit//deploy/base?ref=<commit-or-tag>
+  - secrets.enc.yaml   # your own, encrypted secrets
 images:
   - name: ghcr.io/achildrenmile/oeradio-cockpit-aggregator
-    newTag: "<version>"   # Default der Basis ist "edge"
+    newTag: "<version>"   # the base defaults to "edge"
 ```
 
-Zusätzliche Quellen per Patch aktivieren, z. B.:
+Enable additional sources by patch, e.g.:
 
 ```yaml
 configMapGenerator:
@@ -66,35 +66,50 @@ configMapGenerator:
       - COCKPIT_SOURCES=solar,pota,dx,news,mesh
 ```
 
-`dx` braucht `COCKPIT_DX_CALLSIGN`, `mesh` braucht `COCKPIT_MESH_HOST` (siehe
-[`aggregator/README.md`](../aggregator/README.md)). Ohne diese Werte startet der Aggregator nicht.
+`dx` needs `COCKPIT_DX_CALLSIGN`, `mesh` needs `COCKPIT_MESH_HOST` (see
+[`aggregator/README.md`](../aggregator/README.md)). Without these values the aggregator does not start.
 
 ## Secrets
 
-Vorlagen in `base/secret-*.example.yaml`. Sie sind bewusst nicht Teil der Kustomization.
+Templates in `base/secret-*.example.yaml`. They are deliberately not part of the Kustomization.
 
-| Secret | Schlüssel |
+| Secret | Keys |
 |---|---|
-| `mosquitto-auth` | `internal.passwd` (und `device.passwd` für Variante B), Hashes von `mosquitto_passwd` |
-| `aggregator-secrets` | `COCKPIT_BROKER_PASSWORD`, optional DX- und Mesh-Werte |
+| `mosquitto-auth` | `internal.passwd` (and `device.passwd` for variant B), hashes from `mosquitto_passwd` |
+| `aggregator-secrets` | `COCKPIT_BROKER_PASSWORD`, optionally DX and mesh values |
 | `cloudflared-token` | `token` |
 
-Verschlüsselt mit SOPS oder als Sealed Secret ablegen, nie im Klartext committen.
+Store them encrypted with SOPS or as a Sealed Secret, never commit them in plain text.
 
 ## Cloudflare
 
-1. Tunnel anlegen (Zero Trust → Networks → Tunnels) und das Token ins Secret übernehmen.
-2. Public Hostname `mqtt.oeradio.at` → Service `http://mqtt-ws:9001`. Der Tunnel ist remote verwaltet,
-   die Ingress-Regel liegt also bei Cloudflare und nicht im Repo.
-3. WebSockets für die Zone aktiviert lassen.
-4. WAF und Rate Limiting für den Hostnamen, z. B. höchstens 30 Verbindungsaufbauten pro Minute und IP.
-   Die Geräte verbinden sich selten, aber nach Edge-Reloads gleichzeitig (Reconnect mit Jitter).
-5. Cloudflare Access **nur** für Admin-Hostnamen, nie für `mqtt.oeradio.at` (ADR 0003).
+1. Create a tunnel (Zero Trust → Networks → Tunnels) and put the token into the secret.
+2. Public hostname `mqtt.oeradio.at` → service `http://mqtt-ws:9001`. The tunnel is remotely managed,
+   so the ingress rule lives at Cloudflare and not in the repo.
+3. Leave WebSockets enabled for the zone.
+4. A WAF custom rule that blocks every path except `/mqtt` on the broker hostname, because Mosquitto
+   accepts WebSocket upgrades on any path. Action: Block.
 
-## Betrieb
+   ```
+   (http.host eq "mqtt.oeradio.at" and http.request.uri.path ne "/mqtt")
+   ```
 
-- **Keepalive ≤ 60 s:** Cloudflare trennt untätige WebSockets nach rund 100 s.
-- **Starlink/CGNAT:** unproblematisch, der Tunnel baut nur ausgehende Verbindungen auf.
-- Die NetworkPolicies wirken nur, wenn das CNI sie durchsetzt (k3s tut das standardmäßig).
-- Der Broker hat ein PVC für Retained Messages. Der Aggregator ist zustandslos und läuft genau einmal.
-- Image: `ghcr.io/achildrenmile/oeradio-cockpit-aggregator` (`:edge` von `main`, Versionen aus Tags `aggregator-v*`).
+5. A rate limiting rule per IP: 10 requests per 10 s, then Block for 10 s.
+
+   ```
+   (http.request.uri.path eq "/mqtt")
+   ```
+
+   The Free plan allows one such rule, it can only filter on the path, and only with 10 s periods.
+   Counting lags, so a short burst gets through before blocking starts.
+   Because it only matches the path, it applies to `/mqtt` on every hostname of the zone.
+   Devices connect rarely, but all at once after edge reloads (reconnect with jitter).
+6. Cloudflare Access **only** for admin hostnames, never for `mqtt.oeradio.at` (ADR 0003).
+
+## Operation
+
+- **Keepalive ≤ 60 s:** Cloudflare drops idle WebSockets after about 100 s.
+- **Starlink/CGNAT:** not a problem, the tunnel only makes outbound connections.
+- The NetworkPolicies only take effect if the CNI enforces them (k3s does by default).
+- The broker has a PVC for retained messages. The aggregator is stateless and runs exactly once.
+- Image: `ghcr.io/achildrenmile/oeradio-cockpit-aggregator` (`:edge` from `main`, versions from tags `aggregator-v*`).

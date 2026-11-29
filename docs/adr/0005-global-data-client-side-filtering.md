@@ -1,17 +1,17 @@
-# 0005 – Globale Daten, Filterung im Gerät
+# 0005 – Global data, filtering on the device
 
 - **Status:** Accepted
-- **Datum:** 2026-11-27
+- **Date:** 2026-11-27
 
-## Kontext
-Jeder OM will andere Bänder, Modes und Regionen sehen. Filtern könnte man pro Gerät am Server (eigene Topics) oder im Gerät.
+## Context
+Every ham wants to see different bands, modes and regions. Filtering could happen per device on the server (separate topics) or on the device.
 
-## Entscheidung
-Der Aggregator publiziert einen globalen, vorsortierten und gekürzten Datensatz pro Topic. Die Filter liegen in den Geräteeinstellungen (NVS) und werden in der Firmware angewendet.
+## Decision
+The aggregator publishes one global, pre-sorted and truncated data set per topic. The filters live in the device settings (NVS) and are applied in the firmware.
 
-## Alternativen
-- Topics pro Gerät oder Rufzeichen: braucht Registrierung und Server-State und skaliert linear mit der Gerätezahl
+## Alternatives
+- Topics per device or call sign: needs registration and server state and scales linearly with the number of devices
 
-## Konsequenzen
-- Kein Server-State, keine Nutzerverwaltung, ein Broker reicht für sehr viele Geräte
-- Payloads müssen klein bleiben (vgl. `max` in `docs/mqtt-topics.md`)
+## Consequences
+- No server state, no user management, one broker is enough for a great many devices
+- Payloads must stay small (cf. `max` in `docs/mqtt-topics.md`)

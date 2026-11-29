@@ -1,17 +1,17 @@
-# 0006 – Broker ist umziehbar
+# 0006 – The broker can be relocated
 
 - **Status:** Accepted
-- **Datum:** 2026-11-27
+- **Date:** 2026-11-27
 
-## Kontext
-Das Homelab hängt an Starlink, Glasfaser kommt später. Für die Community ist ein Ausfall daheim ein Ausfall aller Geräte.
+## Context
+The homelab is connected via Starlink; fibre comes later. For the community, an outage at home is an outage of all devices.
 
-## Entscheidung
-Geräte kennen nur den Hostnamen `mqtt.oeradio.at`. Phase 1: Broker und Aggregator im Homelab hinter dem Tunnel. Phase 2 (bei Bedarf): öffentlicher Broker auf einem kleinen VPS hinter Cloudflare, der Aggregator publiziert per Mosquitto-Bridge dorthin oder läuft ebenfalls am VPS.
+## Decision
+Devices only know the hostname `mqtt.oeradio.at`. Phase 1: broker and aggregator in the homelab behind the tunnel. Phase 2 (if needed): public broker on a small VPS behind Cloudflare, with the aggregator publishing to it via a Mosquitto bridge or also running on the VPS.
 
-## Alternativen
-- Sofort VPS: unnötige Kosten in der Beta
+## Alternatives
+- VPS right away: unnecessary cost during the beta
 
-## Konsequenzen
-- Der Umzug ist eine reine Infrastruktur- und DNS-Änderung, die Firmware bleibt unverändert
-- Retained Messages am VPS-Broker überbrücken Ausfälle daheim (Geräte zeigen Daten mit Alterskennzeichen)
+## Consequences
+- The move is purely an infrastructure and DNS change; the firmware stays unchanged
+- Retained messages on the VPS broker bridge outages at home (devices show data marked with its age)

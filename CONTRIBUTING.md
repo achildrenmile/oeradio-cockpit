@@ -1,39 +1,40 @@
-# Mitmachen
+# Contributing
 
-Danke für dein Interesse an oeradio-cockpit! Es gilt der [Verhaltenskodex](CODE_OF_CONDUCT.md).
-Lies vor dem ersten Beitrag [`docs/architecture.md`](docs/architecture.md),
-[`docs/mqtt-topics.md`](docs/mqtt-topics.md) und die [ADRs](docs/adr/).
+Thank you for your interest in oeradio-cockpit! The [Code of Conduct](CODE_OF_CONDUCT.md) applies.
+Before your first contribution, read [`docs/architecture.md`](docs/architecture.md),
+[`docs/mqtt-topics.md`](docs/mqtt-topics.md) and the [ADRs](docs/adr/).
 
-## Keine Secrets
+## No secrets
 
-Dieses Repo ist **öffentlich**. Keine Tokens, Passwörter, Tunnel-Credentials, WLAN-Daten oder
-privaten Hostnamen committen. Beispieldateien heißen `*.example.*`. Die CI prüft mit gitleaks,
-das ersetzt aber nicht den eigenen Blick in den Diff. Ist doch etwas gelandet: das Secret sofort
-ungültig machen, Löschen allein reicht nicht.
+This repo is **public**. Do not commit tokens, passwords, tunnel credentials, WiFi data or
+private hostnames. Example files are named `*.example.*`. CI checks with gitleaks,
+but that does not replace looking at the diff yourself. If something did get in: invalidate the
+secret immediately, deleting it is not enough.
 
-## Branching und Pull Requests
+## Branching and pull requests
 
-- `phase/NN-name` für die Build-Phasen aus [`prompts/`](prompts/)
-- `feat/name` für alle anderen Änderungen
-- Änderungen kommen per Pull Request nach `main`. Die Definition of Done steht in der PR-Vorlage.
+- `phase/NN-name` for the build phases from [`prompts/`](prompts/)
+- `feat/name` for all other changes
+- Changes reach `main` through a pull request. The Definition of Done is in the PR template.
 
 ## Commits
 
-Kleine Commits nach [Conventional Commits](https://www.conventionalcommits.org/de/):
+Small commits following [Conventional Commits](https://www.conventionalcommits.org/en/):
 `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `ci:`, `chore:`.
 
-## Sprache
+## Language
 
-Code, Bezeichner und Code-Kommentare auf Englisch. Doku, ADRs und UI-Texte auf Deutsch.
+Code, identifiers and code comments in English. Documentation, ADRs, READMEs and PR descriptions in
+English. UI texts in German.
 
-## Schnittstelle und Entscheidungen
+## Interface and decisions
 
-- Wer `schemas/` oder `docs/mqtt-topics.md` ändert, passt Aggregator und Firmware im selben PR an
-  und erhöht bei nicht abwärtskompatiblen Änderungen die Schema-Version.
-- Architekturentscheidungen kommen als neue Datei nach `docs/adr/`
-  (Vorlage: [`0000-template.md`](docs/adr/0000-template.md)). Bestehende ADRs werden ersetzt, nicht umgeschrieben.
+- Whoever changes `schemas/` or `docs/mqtt-topics.md` adapts aggregator and firmware in the same PR
+  and bumps the schema version for changes that are not backwards compatible.
+- Architecture decisions are added as a new file under `docs/adr/`
+  (template: [`0000-template.md`](docs/adr/0000-template.md)). Existing ADRs are superseded, not rewritten.
 
-## Lokal bauen
+## Building locally
 
 ### Aggregator
 
@@ -43,8 +44,8 @@ uv sync
 uv run ruff check && uv run mypy --strict src && uv run pytest
 ```
 
-Starten mit lokalem Broker: siehe [`aggregator/README.md`](aggregator/README.md).
+Running it with a local broker: see [`aggregator/README.md`](aggregator/README.md).
 
 ### Firmware
 
-Siehe [`firmware/README.md`](firmware/README.md): `idf.py set-target esp32s3 && idf.py build` mit ESP-IDF 5.5.
+See [`firmware/README.md`](firmware/README.md): `idf.py set-target esp32s3 && idf.py build` with ESP-IDF 5.5.
