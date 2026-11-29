@@ -50,6 +50,11 @@ class Versions(unittest.TestCase):
         with self.assertRaises(ValueError):
             release.channel_of("1.0")
 
+    def test_min_version_lets_the_first_beta_update(self):
+        # A pre-release sorts before its release, so "0.1.0" would send 0.1.0 betas to USB.
+        minimum = (REPO / "tools/release/min_version").read_text().strip()
+        self.assertLessEqual(release.version_key(minimum), release.version_key("0.1.0-beta.1"))
+
     def test_previous_tag(self):
         tags = [f"firmware-v{v}" for v in ("0.1.0", "0.2.0-beta.1", "0.2.0", "0.3.0-beta.1")]
         self.assertEqual(release.previous_tag(tags, "0.2.0"), "firmware-v0.1.0")

@@ -6,7 +6,7 @@ Dieselbe Seite liefert die Update-Manifeste für die Geräte (`ota/stable.json`,
 
 | Datei | Inhalt |
 |---|---|
-| `static/` | Seite, Stil, HTTP-Header |
+| `static/` | Seite, Stil, HTTP-Header, `404.html` (ohne sie liefert Pages für Unbekanntes die Startseite mit 200) |
 | `package.json` | feste Versionen von ESP Web Tools und `wrangler` |
 
 Manifeste, Firmware-Dateien, Logo und der Flash-Code (kein CDN) kommen beim Bauen dazu:

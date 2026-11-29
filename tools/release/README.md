@@ -45,7 +45,9 @@ aus den Conventional Commits und stößt `flasher` an. Je Board entstehen eine D
 für den Web-Flasher; dazu `SHA256SUMS` und `release.json`.
 
 `min_version` enthält die älteste Version, die sich über WLAN auf das nächste Release aktualisieren darf.
-Ältere zeigen „bitte über USB flashen“. Anheben, wenn sich Partitionen oder Bootloader ändern.
+Ältere zeigen „bitte über USB flashen“. Anheben, wenn sich Partitionen oder Bootloader ändern;
+`0.0.0` heißt: keine Einschränkung. Vorabversionen zählen als älter als ihr Release
+(`0.1.0-beta.1` < `0.1.0`).
 
 ## Sicherheit
 
