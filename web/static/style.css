@@ -1,0 +1,21 @@
+/* Colours of assets/palette.json (dark theme of oeradio.at). */
+:root { color-scheme: dark; --bg: #0a0f0a; --surface: #101810; --line: #1e2e1e; --text: #f1f5f9;
+  --muted: #a3c2a3; --accent: #4ade80; --on-accent: #052e12; --warn: #f59e0b; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 1rem/1.6 Inter, system-ui, sans-serif; }
+main { max-width: 42rem; margin: 0 auto; padding: 2rem 1rem; }
+header { text-align: center; }
+header img { max-width: 100%; height: auto; }
+h1 { color: var(--accent); }
+h2 { font-size: 1.15rem; margin-top: 0; }
+section { background: var(--surface); border: 1px solid var(--line); border-radius: .75rem;
+  padding: 1.25rem; margin-top: 1.25rem; }
+a { color: var(--accent); }
+.warn { color: var(--warn); margin-bottom: 0; }
+.action { text-align: center; }
+.action label { display: block; color: var(--muted); margin-bottom: 1rem; }
+button { background: var(--accent); color: var(--on-accent); border: 0; border-radius: .5rem;
+  padding: .8rem 1.6rem; font: inherit; font-weight: 600; cursor: pointer; }
+footer { color: var(--muted); text-align: center; margin-top: 2rem; font-size: .9rem; }
+esp-web-install-button { --esp-tools-button-color: #4ade80; }

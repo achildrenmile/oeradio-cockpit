@@ -11,6 +11,8 @@ time_t sim_now;
 net_status_t sim_net;
 settings_t sim_settings;
 board_nav_handler_t sim_nav;
+ota_status_t sim_ota = {.state = OTA_STATE_UP_TO_DATE};
+int sim_ota_installs;
 
 time_t __wrap_time(time_t *out)
 {
@@ -55,6 +57,14 @@ size_t net_scan_results(wifi_ap_t *out, size_t max, uint32_t *generation)
     *generation = 0;
     return 0;
 }
+
+void net_mqtt_pause(bool pause) {}
+
+// ---- updates
+
+void ota_status_get(ota_status_t *out) { *out = sim_ota; }
+void ota_check(void) {}
+void ota_install(void) { sim_ota_installs++; }
 
 // ---- settings
 

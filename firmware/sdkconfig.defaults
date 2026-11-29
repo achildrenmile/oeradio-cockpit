@@ -21,3 +21,6 @@ CONFIG_LV_DRAW_SW_SUPPORT_AL88=n
 # The device is only a Wi-Fi client with a password: no access point, no WPA enterprise.
 CONFIG_ESP_WIFI_SOFTAP_SUPPORT=n
 CONFIG_ESP_WIFI_ENTERPRISE_SUPPORT=n
+
+# Updates over the air (ADR 0008): a new app is on probation until it confirms itself.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y

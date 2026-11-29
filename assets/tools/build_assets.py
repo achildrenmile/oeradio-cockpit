@@ -47,6 +47,7 @@ ICONS = {
     "menu_display": ("monitor", 24),
     "menu_advanced": ("wrench", 24),
     "menu_hwtest": ("cpu", 24),
+    "menu_update": ("download", 24),
     "wifi_off": ("wifi-off", 16),
     "wifi_0": ("wifi-zero", 16),
     "wifi_1": ("wifi-low", 16),

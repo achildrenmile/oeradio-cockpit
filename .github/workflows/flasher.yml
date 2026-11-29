@@ -1,0 +1,53 @@
+# Web flasher and update manifests for flash.oeradio.at (Cloudflare Pages).
+name: flasher
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["web/**", "tools/release/**", ".github/workflows/flasher.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flasher
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'oeradio-cockpit-flasher' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+        working-directory: web
+      - name: Download the releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir releases
+          gh release list --limit 50 --exclude-drafts --json tagName \
+              --jq '.[].tagName | select(startswith("firmware-v"))' |
+            while read -r tag; do
+              gh release download "$tag" --dir "releases/$tag"
+            done
+      - name: Build the site
+        run: |
+          python3 tools/release/release.py site --releases releases --out site
+          test -f site/vendor/esp-web-tools/install-button.js
+      - name: Deploy
+        run: |
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo "::notice::Cloudflare secrets are missing, site built but not deployed"
+            exit 0
+          fi
+          web/node_modules/.bin/wrangler pages deploy site --project-name "$PROJECT" --branch main

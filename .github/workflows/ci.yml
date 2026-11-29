@@ -18,6 +18,7 @@ jobs:
       firmware: ${{ steps.result.outputs.firmware }}
       schemas: ${{ steps.result.outputs.schemas }}
       deploy: ${{ steps.result.outputs.deploy }}
+      release: ${{ steps.result.outputs.release }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -38,6 +39,11 @@ jobs:
               - 'schemas/**'
               - 'aggregator/**'
               - '.github/workflows/ci.yml'
+            release:
+              - 'tools/release/**'
+              - 'web/**'
+              - 'firmware/test_host/test_ota.c'
+              - '.github/workflows/**'
             deploy:
               - 'deploy/**'
               - 'aggregator/**'
@@ -48,6 +54,7 @@ jobs:
           FIRMWARE: ${{ steps.filter.outputs.firmware }}
           SCHEMAS: ${{ steps.filter.outputs.schemas }}
           DEPLOY: ${{ steps.filter.outputs.deploy }}
+          RELEASE: ${{ steps.filter.outputs.release }}
         run: |
           emit() { # name, changed, marker file
             if [[ "$2" == "true" && -f "$3" ]]; then echo "$1=true"; else echo "$1=false"; fi >> "$GITHUB_OUTPUT"
@@ -56,6 +63,7 @@ jobs:
           emit firmware "$FIRMWARE" firmware/CMakeLists.txt
           emit schemas "$SCHEMAS" aggregator/pyproject.toml
           emit deploy "$DEPLOY" deploy/base/kustomization.yaml
+          emit release "$RELEASE" tools/release/release.py
 
   aggregator:
     needs: changes
@@ -186,3 +194,21 @@ jobs:
       - name: Logs on failure
         if: failure()
         run: docker compose -f deploy/compose/docker-compose.yml logs
+
+  release-tools:
+    needs: changes
+    if: needs.changes.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Tests of the release tooling
+        run: python3 -m unittest discover -s tools/release -v
+      - name: Build the web flasher
+        run: |
+          (cd web && npm ci --no-audit --no-fund)
+          mkdir releases
+          python3 tools/release/release.py site --releases releases --out site
+          test -f site/vendor/esp-web-tools/install-button.js

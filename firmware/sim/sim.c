@@ -223,6 +223,16 @@ int main(int argc, char **argv)
         shot("03-pota-detail");
         ui_show(PAGE_STATION);
         shot("12-station");
+        sim_ota = (ota_status_t){.state = OTA_STATE_AVAILABLE, .version = "0.2.0"};
+        ui_show(PAGE_MAIN);
+        run(600);
+        shot("15-update-offered");
+        tap(UI_WIDTH / 2 - 55, 10);  // the title in the status bar
+        CHECK(ui_page() == PAGE_UPDATE);
+        shot("15-update");
+        sim_ota = (ota_status_t){
+            .state = OTA_STATE_DOWNLOADING, .version = "0.2.0", .percent = 42};
+        shot("15-update-loading");
         puts("sim: ok (wide, screenshots only)");
         return 0;
     }
@@ -367,6 +377,20 @@ int main(int argc, char **argv)
     ui_show(PAGE_HWTEST);
     run(400);
     shot("14-hwtest");
+
+    // Updates: offered in the status bar, "u" opens the page and a second "u" installs.
+    sim_ota = (ota_status_t){.state = OTA_STATE_AVAILABLE, .version = "0.2.0"};
+    ui_show(PAGE_MAIN);
+    run(800);
+    shot("15-update-offered");
+    key('u');
+    CHECK(ui_page() == PAGE_UPDATE && sim_ota_installs == 0);
+    shot("15-update");
+    key('u');
+    CHECK(sim_ota_installs == 1);
+    sim_ota = (ota_status_t){.state = OTA_STATE_DOWNLOADING, .version = "0.2.0", .percent = 42};
+    shot("15-update-loading");
+    sim_ota = (ota_status_t){.state = OTA_STATE_UP_TO_DATE};
     ui_show(PAGE_MAIN);
     run(400);
     key('4');

@@ -54,6 +54,9 @@ static void load(nvs_handle_t nvs, settings_t *out)
     if (nvs_get_u8(nvs, "alarm", &byte) == ESP_OK) {
         out->alarm = byte != 0;
     }
+    if (nvs_get_u8(nvs, "beta", &byte) == ESP_OK) {
+        out->beta = byte != 0;
+    }
 }
 
 esp_err_t settings_store_init(void)
@@ -101,6 +104,7 @@ static esp_err_t write_all(nvs_handle_t nvs, const settings_t *in)
     ESP_RETURN_ON_ERROR(nvs_set_u8(nvs, "modes", in->mode_mask), TAG, "modes");
     ESP_RETURN_ON_ERROR(nvs_set_u8(nvs, "bright", in->brightness), TAG, "bright");
     ESP_RETURN_ON_ERROR(nvs_set_u8(nvs, "alarm", in->alarm), TAG, "alarm");
+    ESP_RETURN_ON_ERROR(nvs_set_u8(nvs, "beta", in->beta), TAG, "beta");
     return nvs_commit(nvs);
 }
 

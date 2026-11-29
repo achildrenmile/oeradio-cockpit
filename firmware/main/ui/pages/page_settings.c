@@ -78,6 +78,7 @@ static void create_menu(lv_obj_t *body)
     menu_button(body, &icon_menu_display, STR_MENU_DISPLAY, PAGE_DISPLAY);
     menu_button(body, &icon_menu_advanced, STR_MENU_ADVANCED, PAGE_ADVANCED);
     menu_button(body, &icon_menu_hwtest, STR_MENU_HWTEST, PAGE_HWTEST);
+    menu_button(body, &icon_menu_update, STR_MENU_UPDATE, PAGE_UPDATE);
 }
 
 const tab_t tab_settings = {

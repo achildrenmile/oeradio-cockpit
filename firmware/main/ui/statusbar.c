@@ -5,6 +5,7 @@
 #include "assets/icons.h"
 #include "branding.h"
 #include "net.h"
+#include "ota.h"
 #include "settings_store.h"
 #include "store.h"
 #include "strings_de.h"
@@ -45,8 +46,12 @@ static void show_title(const char *text, lv_color_t color)
 // The middle shows the page name, unless there is something to report.
 static void refresh_title(const net_status_t *status)
 {
+    ota_status_t ota;
+    ota_status_get(&ota);
     if (status->wifi_rejected) {
         show_title(STR_BAR_WIFI_REJECTED, UI_COLOR_POOR);
+    } else if (ota.state == OTA_STATE_AVAILABLE && ui_page() != PAGE_UPDATE) {
+        show_title(UI_WIDE ? STR_BAR_OTA_WIDE : STR_BAR_OTA, UI_COLOR_FAIR);
     } else if (store_update_recommended()) {
         show_title(STR_BAR_UPDATE, UI_COLOR_FAIR);
     } else if (status->mqtt_connected && store_server_offline()) {
@@ -93,6 +98,16 @@ static void refresh_battery(void)
                                                 : &icon_battery_0;
     ui_icon_set(s_battery, icon, percent > 15 ? UI_COLOR_TEXT : UI_COLOR_POOR);
     lv_obj_remove_flag(s_battery, LV_OBJ_FLAG_HIDDEN);
+}
+
+// For boards without keys: a tap on the title leads to the offered update.
+static void title_clicked(lv_event_t *event)
+{
+    ota_status_t ota;
+    ota_status_get(&ota);
+    if (ota.state == OTA_STATE_AVAILABLE && ui_page() == PAGE_MAIN) {
+        ui_show(PAGE_UPDATE);
+    }
 }
 
 static void refresh(lv_timer_t *timer)
@@ -168,6 +183,9 @@ void statusbar_create(void)
     lv_obj_set_flex_align(middle, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_column(middle, 3, 0);
+    lv_obj_add_flag(middle, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_ext_click_area(middle, 12);  // the bar is only 24 px high
+    lv_obj_add_event_cb(middle, title_clicked, LV_EVENT_CLICKED, NULL);
     s_page_icon = ui_icon(middle, s_page_icons[0], UI_COLOR_ACCENT);
     lv_image_set_scale(s_page_icon, LV_SCALE_NONE * 4 / 5);  // 20 px icon, 16 px bar text
     lv_obj_set_size(s_page_icon, 16, 16);

@@ -29,6 +29,9 @@ void net_status_get(net_status_t *out);
 // Call after saving settings: applies time zone, Wi-Fi list and broker.
 void net_settings_changed(void);
 
+// Closes the MQTT connection and frees its memory until called again with false.
+void net_mqtt_pause(bool pause);
+
 void net_scan_request(void);
 // Copies the latest scan result. "generation" increments with every finished scan.
 size_t net_scan_results(wifi_ap_t *out, size_t max, uint32_t *generation);

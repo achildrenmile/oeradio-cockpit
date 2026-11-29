@@ -15,7 +15,8 @@ if(NOT EXISTS "${CJSON_DIR}/cJSON.c")
 endif()
 
 set(COMPONENTS ${CMAKE_CURRENT_SOURCE_DIR}/../components)
-include_directories(${COMPONENTS}/board ${COMPONENTS}/store/include ${COMPONENTS}/net/include ${COMPONENTS}/calc/include)
+include_directories(${COMPONENTS}/board ${COMPONENTS}/store/include ${COMPONENTS}/net/include ${COMPONENTS}/calc/include
+    ${COMPONENTS}/ota/include)
 include_directories(SYSTEM ${CJSON_DIR})
 
 add_executable(test_board_math test_board_math.c ${COMPONENTS}/board/board_math.c)
@@ -29,7 +30,11 @@ add_executable(test_calc test_calc.c ${COMPONENTS}/calc/calc.c ${COMPONENTS}/sto
     ${COMPONENTS}/store/text.c)
 target_link_libraries(test_calc m)
 
+add_executable(test_ota test_ota.c ${COMPONENTS}/ota/ota_logic.c ${CJSON_DIR}/cJSON.c)
+target_link_libraries(test_ota m)
+
 add_test(NAME board_math COMMAND test_board_math)
 add_test(NAME parse COMMAND test_parse ${CMAKE_CURRENT_SOURCE_DIR}/../../docs/mqtt-topics.md)
 add_test(NAME logic COMMAND test_logic)
 add_test(NAME calc COMMAND test_calc)
+add_test(NAME ota COMMAND test_ota)

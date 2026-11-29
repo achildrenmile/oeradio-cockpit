@@ -10,7 +10,11 @@ ESP-IDF-Firmware mit LVGL 9 (siehe [ADR 0004](../docs/adr/0004-esp-idf-lvgl-firm
 >
 > Am TouchDown bestätigt: Bild, Bedienung per Touch, WLAN, Start, Speicherverbrauch, die verschlüsselte
 > MQTT-Verbindung (`wss://`) und die Datenseiten mit echten Daten vom Broker.
-> **Noch nicht geprüft:** Akkuanzeige und Langzeitbetrieb.
+> Updates über WLAN sind dort gegen einen Testserver im LAN geprüft: Update, Ablehnung eines veränderten
+> Images und eines gefälschten Manifests, Rollback nach einer abstürzenden Version.
+> **Noch nicht geprüft:** Updates über `flash.oeradio.at`, der Web-Flasher im Browser, die Bedienung der
+> Update-Seite am Gerät, Akkuanzeige und Langzeitbetrieb.
+
 Stand: alle sieben Seiten des MVP im Erscheinungsbild von oeradio.at (Assets: [`assets/`](../assets/README.md)).
 [Screenshots](../docs/screenshots/README.md). Pins und Quellen: [`docs/hardware.md`](docs/hardware.md).
 
@@ -21,6 +25,7 @@ Stand: alle sieben Seiten des MVP im Erscheinungsbild von oeradio.at (Assets: [`
 | `components/board/` | Display, Touch, Tastatur, Trackball, Backlight, Akku |
 | `components/store/` | Einstellungen (NVS), JSON-Parser, thread-sicherer Datenspeicher |
 | `components/net/` | WLAN, SNTP, MQTT |
+| `components/ota/` | Updates über WLAN: Manifest, Signatur, Rollback |
 | `components/calc/` | Sonnenzeiten, Locator, Bänder, Datenalter, Filter |
 | `main/ui/` | Theme, Statusleiste und Seiten, Texte in `strings_de.h` |
 | `main/ui/fonts/`, `main/ui/assets/`, `main/ui/palette.h` | erzeugt durch `assets/build.sh` |
@@ -53,6 +58,22 @@ Zeichen ohne Glyphe (z. B. Emoji) erscheinen als „?“.
 Die Statusleiste zeigt Logo und Rufzeichen, Seite, WLAN-Stärke, Server-Verbindung (Wolke, bei
 Unterbrechung mit Countdown), UTC-Zeit und Akku. Der Strich darunter zeigt die Position unter den
 sieben Seiten.
+
+## Updates über WLAN
+
+Das Gerät sucht kurz nach dem Start und dann alle 24 Stunden nach einer neueren Version. Gibt es eine,
+steht „Update verfügbar“ (T-Deck: „Update da“) in der Statusleiste. Installiert wird erst nach
+Bestätigung: Titel antippen oder Taste `u`, dann „Installieren“ bzw. noch einmal `u`. Die Seite ist auch
+unter Einstellungen → Update erreichbar; dort wählt man zwischen stabilen und Beta-Versionen. Während
+des Ladens den Strom nicht trennen.
+
+Images sind signiert, und eine neue Version läuft auf Probe: Kommt sie nicht bis zur Server-Verbindung,
+holt ein Neustart die alte zurück ([ADR 0008](../docs/adr/0008-signierte-updates-ueber-wlan.md)).
+
+Die Version stammt aus dem Git-Tag `firmware-vX.Y.Z` (`git describe`) oder aus `-DPROJECT_VER=X.Y.Z`.
+Builds ohne beides heißen `dev` und bieten sich nie ein Update an. Wer selbst baut und dabei eine
+eigene Adresse oder einen eigenen Schlüssel braucht: `CONFIG_COCKPIT_OTA_URL` und
+`components/ota/ota_pubkey.pem`. Releases: [`tools/release/`](../tools/release/README.md).
 
 ## Netz
 
@@ -103,7 +124,7 @@ Unterschiede zum T-Deck:
 
 - Bedienung nur per Touch: wischen, tippen, Bildschirmtastatur (Ziffern und Zeichen unter „1#“, ✓ bestätigt).
 - Ohne PSRAM wird nur die sichtbare Seite aufgebaut; beim Wischen ist die nächste kurz leer.
-- App ca. 1,74 MiB, belegt 93 % eines OTA-Slots (1,875 MiB). Viel Platz für Neues ist nicht.
+- App ca. 1,5 MiB, belegt 80 % eines OTA-Slots (1,875 MiB). Viel Platz für Neues ist nicht.
 - Im Betrieb waren mindestens ca. 55 KB RAM frei, auch beim TLS-Handshake.
 
 Prüfliste: Bild und Farben, Touch trifft, Assistent bis zur Uhr, alle sieben Seiten, Daten vom Broker,
@@ -147,6 +168,9 @@ python3 sim/screenshots.py /tmp/shots ../docs/screenshots
 ```
 
 ## Flashen
+
+Ohne Toolchain geht es im Browser über den [Web-Flasher](https://flash.oeradio.at), sobald ein Release
+veröffentlicht ist. Selbst gebaut:
 
 1. T-Deck in den Boot-Modus bringen: **Trackball gedrückt halten und USB anstecken.**
 2. Flashen und mitlesen (Port anpassen, unter Linux meist `/dev/ttyACM0`):

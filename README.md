@@ -16,6 +16,12 @@ WebSocket (WSS) an alle Geräte der Community.
 🚧 **Planung / Aufbau (v0.x).** Siehe [`docs/architecture.md`](docs/architecture.md) und die
 Build-Prompts unter [`prompts/`](prompts/).
 
+## Installieren
+
+Ohne Toolchain im Browser: [flash.oeradio.at](https://flash.oeradio.at) (Chrome oder Edge, USB-Kabel),
+sobald das erste Release veröffentlicht ist. Spätere Versionen holt sich das Gerät nach Bestätigung
+selbst über WLAN.
+
 ## Komponenten
 
 | Verzeichnis | Inhalt |

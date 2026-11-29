@@ -21,7 +21,16 @@
 #define KEEPALIVE_S 45  // below the 100 s WebSocket idle timeout of Cloudflare
 #define STABLE_US (60 * 1000000LL)
 
-typedef enum { CMD_NET_UP, CMD_NET_DOWN, CMD_SETTINGS, CMD_CONNECTED, CMD_DISCONNECTED } command_t;
+typedef enum {
+    CMD_NET_UP, CMD_NET_DOWN, CMD_SETTINGS, CMD_CONNECTED, CMD_DISCONNECTED, CMD_PAUSE, CMD_RESUME
+} command_t;
+
+// Events carry the number of the client they came from: stopping a client may still deliver
+// its "connected", which must not count for the next one.
+typedef struct {
+    command_t command;
+    unsigned client;
+} message_t;
 
 #ifdef CONFIG_SPIRAM
 #define BUFFER_CAPS MALLOC_CAP_SPIRAM
@@ -42,27 +51,36 @@ static esp_mqtt_client_handle_t s_client;
 static char s_uri[sizeof(((settings_t *)0)->broker_uri)];
 static bool s_network;
 static bool s_started;
+static bool s_paused;  // an update needs the memory
+static atomic_uint s_client_number;  // changes whenever a client is destroyed
 static unsigned s_attempt;
 static int64_t s_connected_since_us;
 
-static void post(command_t command)
+static void post_from(command_t command, unsigned client)
 {
-    if (xQueueSend(s_queue, &command, pdMS_TO_TICKS(1000)) != pdTRUE) {
+    const message_t message = {.command = command, .client = client};
+    if (xQueueSend(s_queue, &message, pdMS_TO_TICKS(1000)) != pdTRUE) {
         ESP_LOGE(TAG, "command queue full");
     }
+}
+
+static void post(command_t command)
+{
+    post_from(command, 0);  // not about a particular client
 }
 
 static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
 {
     esp_mqtt_event_handle_t event = data;
+    const unsigned client = (unsigned)(uintptr_t)arg;
     switch ((esp_mqtt_event_id_t)id) {
     case MQTT_EVENT_CONNECTED:
         ESP_LOGI(TAG, "connected");
         esp_mqtt_client_subscribe_single(event->client, MODEL_TOPIC_PREFIX "#", 1);
-        post(CMD_CONNECTED);
+        post_from(CMD_CONNECTED, client);
         break;
     case MQTT_EVENT_DISCONNECTED:
-        post(CMD_DISCONNECTED);
+        post_from(CMD_DISCONNECTED, client);
         break;
     case MQTT_EVENT_DATA:
         switch (assembler_feed(&s_assembler, event->topic, event->topic_len, event->data,
@@ -99,6 +117,7 @@ static void destroy_client(void)
     }
     esp_mqtt_client_destroy(s_client);
     s_client = NULL;
+    atomic_fetch_add(&s_client_number, 1);
     atomic_store(&s_connected, false);
     atomic_store(&s_retry_at_us, 0);
 }
@@ -117,7 +136,9 @@ static void create_client(void)
     };
     s_client = esp_mqtt_client_init(&config);
     if (!s_client ||
-        esp_mqtt_client_register_event(s_client, ESP_EVENT_ANY_ID, on_event, NULL) != ESP_OK) {
+        esp_mqtt_client_register_event(
+            s_client, ESP_EVENT_ANY_ID, on_event,
+            (void *)(uintptr_t)atomic_load(&s_client_number)) != ESP_OK) {
         ESP_LOGE(TAG, "client init failed for %s", s_uri);
         destroy_client();
     }
@@ -133,7 +154,7 @@ static void schedule_retry(void)
 static void connect_now(void)
 {
     atomic_store(&s_retry_at_us, 0);
-    if (atomic_load(&s_connected)) {
+    if (s_paused || atomic_load(&s_connected)) {
         return;
     }
     if (!s_client) {
@@ -152,13 +173,21 @@ static void connect_now(void)
     }
 }
 
-static void handle(command_t command)
+static void handle(message_t message)
 {
     static settings_t settings;
+    const command_t command = message.command;
+    if ((command == CMD_CONNECTED || command == CMD_DISCONNECTED) &&
+        message.client != atomic_load(&s_client_number)) {
+        return;  // from a client that is gone
+    }
     switch (command) {
     case CMD_NET_UP:
         s_network = true;
         s_attempt = 0;
+        if (s_paused) {
+            break;
+        }
         // Spread the first attempt a little, many devices may return at once.
         atomic_store(&s_retry_at_us, esp_timer_get_time() + (esp_random() % 2000) * 1000LL);
         break;
@@ -192,8 +221,19 @@ static void handle(command_t command)
             s_attempt = 0;
         }
         ESP_LOGW(TAG, "disconnected");
-        if (s_network) {
+        if (s_network && !s_paused) {
             schedule_retry();
+        }
+        break;
+    case CMD_PAUSE:
+        s_paused = true;
+        destroy_client();
+        break;
+    case CMD_RESUME:
+        s_paused = false;
+        s_attempt = 0;
+        if (s_network) {
+            connect_now();
         }
         break;
     }
@@ -208,9 +248,9 @@ static void control_task(void *arg)
             const int64_t left = retry_at - esp_timer_get_time();
             wait = left > 0 ? pdMS_TO_TICKS(left / 1000) + 1 : 0;
         }
-        command_t command;
-        if (xQueueReceive(s_queue, &command, wait) == pdTRUE) {
-            handle(command);
+        message_t message;
+        if (xQueueReceive(s_queue, &message, wait) == pdTRUE) {
+            handle(message);
         } else if (s_network && retry_at && esp_timer_get_time() >= retry_at) {
             connect_now();
         }
@@ -219,7 +259,7 @@ static void control_task(void *arg)
 
 esp_err_t net_mqtt_start(void)
 {
-    s_queue = xQueueCreate(8, sizeof(command_t));
+    s_queue = xQueueCreate(8, sizeof(message_t));
     char *buffer = heap_caps_malloc(MODEL_MAX_MESSAGE, BUFFER_CAPS);
     if (!s_queue || !buffer) {
         return ESP_ERR_NO_MEM;
@@ -254,6 +294,11 @@ void net_mqtt_network_down(void)
 void net_mqtt_settings_changed(void)
 {
     post(CMD_SETTINGS);
+}
+
+void net_mqtt_pause(bool pause)
+{
+    post(pause ? CMD_PAUSE : CMD_RESUME);
 }
 
 void net_mqtt_status(net_status_t *out)

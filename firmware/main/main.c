@@ -6,6 +6,7 @@
 #include "freertos/task.h"
 #include "net.h"
 #include "nvs_flash.h"
+#include "ota.h"
 #include "settings_store.h"
 #include "store.h"
 #include "ui.h"
@@ -32,6 +33,7 @@ void app_main(void)
     settings_store_get(&settings);
     board_backlight_set(settings.brightness);
     ESP_ERROR_CHECK(net_start());
+    ota_start();
 
     if (board_lvgl_lock(0)) {
         ui_start(&board, settings_complete(&settings) ? PAGE_MAIN : PAGE_WIZARD_CALLSIGN);

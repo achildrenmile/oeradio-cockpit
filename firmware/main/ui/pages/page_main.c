@@ -139,6 +139,8 @@ static void key(lv_event_t *event)
         go_to((int)(code - '1'), LV_ANIM_ON);
     } else if (code == 's' || code == 'S') {
         go_to(TAB_SETTINGS, LV_ANIM_ON);
+    } else if (code == 'u' || code == 'U') {
+        ui_show(PAGE_UPDATE);
     }
 }
 

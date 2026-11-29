@@ -20,5 +20,6 @@ void page_wifi_entry_create(lv_obj_t *content);
 void page_wifi_scan_create(lv_obj_t *content);
 void page_wifi_password_create(lv_obj_t *content);
 void page_hwtest_create(lv_obj_t *content);
+void page_update_create(lv_obj_t *content);
 // Scrolls the detail text.
 void page_detail_scroll(int delta);

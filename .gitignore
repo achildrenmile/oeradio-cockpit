@@ -17,11 +17,17 @@ firmware/sdkconfig
 firmware/sdkconfig.old
 firmware/dependencies.lock
 
+# Web flasher
+web/node_modules/
+web/site/
+
 # Secrets – niemals committen
 .env
 *.env
 secrets/
 *.pem
+# The public half of the update key belongs into the repository.
+!firmware/components/ota/ota_pubkey.pem
 *.key
 deploy/**/secret*.yaml
 !deploy/**/secret*.example.yaml

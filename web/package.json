@@ -1,0 +1,11 @@
+{
+  "name": "oeradio-cockpit-flasher",
+  "private": true,
+  "description": "Web flasher: esp-web-tools is served from the own site, wrangler deploys it.",
+  "dependencies": {
+    "esp-web-tools": "10.5.2"
+  },
+  "devDependencies": {
+    "wrangler": "4.169.0"
+  }
+}

@@ -34,6 +34,7 @@ typedef enum {
     PAGE_DISPLAY,
     PAGE_ADVANCED,
     PAGE_HWTEST,
+    PAGE_UPDATE,
     PAGE_COUNT,
 } page_t;
 

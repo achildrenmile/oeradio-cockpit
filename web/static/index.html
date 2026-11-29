@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>oeradio.at cockpit – Web-Flasher</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="vendor/esp-web-tools/install-button.js"></script>
+  <script type="module" src="flasher.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <img src="logo.png" alt="oeradio.at" width="284">
+    <h1>cockpit installieren</h1>
+    <p>Das Ham-Radio-Display für den Shack: Bandzustand, POTA, DX, Mesh, News und UTC-Uhr.
+       Die Firmware wird direkt aus dem Browser auf das Gerät geschrieben.</p>
+  </header>
+
+  <section>
+    <h2>Das brauchst du</h2>
+    <ul>
+      <li>Chrome oder Edge auf einem Computer (Firefox, Safari und Handys können das nicht)</li>
+      <li>ein USB-Datenkabel, kein reines Ladekabel</li>
+      <li>eines dieser Boards:
+        <ul>
+          <li><strong>ESP32 TouchDown</strong> von Dustin Watts – auf echter Hardware getestet</li>
+          <li><strong>LilyGO T-Deck v1</strong> – <em>noch ungetestet</em>, Rückmeldungen willkommen</li>
+        </ul>
+      </li>
+    </ul>
+    <p class="warn">Der Flasher erkennt nur den Chip, nicht das Board. Schreib die Firmware nicht auf
+       andere ESP32-Geräte.</p>
+  </section>
+
+  <section>
+    <h2>So geht’s</h2>
+    <ol>
+      <li><strong>TouchDown:</strong> einfach per USB anschließen.<br>
+          <strong>T-Deck:</strong> Trackball gedrückt halten, einstecken, dann loslassen.</li>
+      <li>Auf „Firmware flashen“ klicken und den seriellen Anschluss wählen.</li>
+      <li>Warten, bis „fertig“ erscheint, dann das Gerät neu starten (T-Deck: Reset drücken).</li>
+      <li>Am Gerät Rufzeichen, Locator und WLAN eingeben.</li>
+    </ol>
+    <p>Beim erneuten Flashen bleiben deine Einstellungen erhalten, solange du
+       „Erase device“ nicht ankreuzt.</p>
+  </section>
+
+  <section class="action">
+    <p id="version">Version wird geladen …</p>
+    <label><input type="checkbox" id="beta"> Beta-Version verwenden</label>
+    <esp-web-install-button id="button" manifest="manifest-stable.json">
+      <button slot="activate">Firmware flashen</button>
+      <span slot="unsupported">Dieser Browser kann nicht flashen. Bitte Chrome oder Edge verwenden.</span>
+      <span slot="not-allowed">Flashen geht nur über eine sichere Verbindung (https).</span>
+    </esp-web-install-button>
+    <p><a id="notes" href="https://github.com/achildrenmile/oeradio-cockpit/releases">Release Notes</a>
+       · spätere Updates holt sich das Gerät selbst über WLAN, du bestätigst sie am Display.</p>
+  </section>
+
+  <footer>
+    <a href="https://github.com/achildrenmile/oeradio-cockpit">Quellcode</a> (MIT) ·
+    <a href="https://oeradio.at">oeradio.at</a> ·
+    <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a> (Apache-2.0) · 73
+  </footer>
+</main>
+</body>
+</html>

@@ -26,6 +26,7 @@ static void (*const s_pages[PAGE_COUNT])(lv_obj_t *) = {
     [PAGE_DISPLAY] = page_display_create,
     [PAGE_ADVANCED] = page_advanced_create,
     [PAGE_HWTEST] = page_hwtest_create,
+    [PAGE_UPDATE] = page_update_create,
 };
 
 static const board_t *s_board;
@@ -45,6 +46,8 @@ static const char *page_title(page_t page)
         return STR_PAGE_DETAIL;
     case PAGE_HWTEST:
         return STR_PAGE_HWTEST;
+    case PAGE_UPDATE:
+        return STR_PAGE_UPDATE;
     default:
         return STR_PAGE_SETTINGS;
     }

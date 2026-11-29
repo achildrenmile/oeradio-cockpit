@@ -33,6 +33,7 @@ typedef struct {
     char prefixes[64];   // country prefixes for POTA and DX, e.g. "OE,DL,I", empty shows all
     uint8_t brightness;  // percent
     bool alarm;
+    bool beta;  // take updates from the beta channel
 } settings_t;
 
 void settings_defaults(settings_t *settings);

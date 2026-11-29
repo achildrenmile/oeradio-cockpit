@@ -23,9 +23,9 @@ file(GLOB UI_SOURCES ${ROOT}/main/ui/*.c ${ROOT}/main/ui/pages/*.c ${ROOT}/main/
 set(C ${ROOT}/components)
 add_executable(sim sim.c stubs.c ${UI_SOURCES}
     ${C}/calc/calc.c ${C}/store/parse.c ${C}/store/settings.c ${C}/store/text.c
-    ${C}/board/board_math.c ${CJSON_DIR}/cJSON.c)
+    ${C}/board/board_math.c ${C}/ota/ota_logic.c ${CJSON_DIR}/cJSON.c)
 target_include_directories(sim PRIVATE stubs ${ROOT}/main/ui ${C}/board ${C}/board/include
-    ${C}/calc/include ${C}/store/include ${C}/net/include ${CJSON_DIR})
+    ${C}/calc/include ${C}/store/include ${C}/net/include ${C}/ota/include ${CJSON_DIR})
 set(BRANDING oeradio CACHE STRING "oeradio or generic")
 if(BRANDING STREQUAL "generic")
     target_compile_definitions(sim PRIVATE CONFIG_COCKPIT_BRANDING_GENERIC=1)

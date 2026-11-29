@@ -1,0 +1,92 @@
+# Tag firmware-vX.Y.Z (or -beta.N, -rc.N) on main: build both boards, sign, publish, deploy.
+name: firmware-release
+
+on:
+  push:
+    tags: ["firmware-v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firmware-release
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: espressif/idf:release-v5.5
+    strategy:
+      matrix:
+        include:
+          - {board: tdeck, target: esp32s3}
+          - {board: touchdown, target: esp32}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the public key
+        run: grep -q "BEGIN PUBLIC KEY" firmware/components/ota/ota_pubkey.pem ||
+             { echo "::error::no update key yet, run tools/release/keygen.sh"; exit 1; }
+      - name: Build
+        shell: bash
+        working-directory: firmware
+        env:
+          TAG: ${{ github.ref_name }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          . "$IDF_PATH/export.sh"
+          idf.py -B build -DIDF_TARGET="$TARGET" -DSDKCONFIG=build/sdkconfig \
+            -DPROJECT_VER="${TAG#firmware-v}" build
+          (cd build && esptool.py --chip "$TARGET" merge_bin -o merged.bin @flash_args)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build-${{ matrix.board }}
+          if-no-files-found: error
+          path: |
+            firmware/build/*.bin
+            firmware/build/bootloader/bootloader.bin
+            firmware/build/partition_table/partition-table.bin
+            firmware/build/flasher_args.json
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Only release what is on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: build-*
+          path: builds
+      - name: Package and sign
+        env:
+          TAG: ${{ github.ref_name }}
+          OTA_SIGNING_KEY: ${{ secrets.OTA_SIGNING_KEY }}
+        run: |
+          [[ -n "$OTA_SIGNING_KEY" ]] || { echo "::error::secret OTA_SIGNING_KEY is missing"; exit 1; }
+          umask 077
+          printf '%s\n' "$OTA_SIGNING_KEY" > "$RUNNER_TEMP/key.pem"
+          trap 'rm -f "$RUNNER_TEMP/key.pem"' EXIT
+          python3 tools/release/release.py package --version "${TAG#firmware-v}" \
+            --key "$RUNNER_TEMP/key.pem" --build tdeck=builds/build-tdeck \
+            --build touchdown=builds/build-touchdown --out dist
+      - name: Publish the release
+        env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${TAG#firmware-v}"
+          python3 tools/release/release.py notes --version "$version" > notes.md
+          flags=()
+          [[ "$version" == *-* ]] && flags+=(--prerelease --latest=false)
+          gh release create "$TAG" dist/* --verify-tag --title "Firmware $version" \
+            --notes-file notes.md "${flags[@]}"
+
+  # Called directly: a release made with the workflow token does not trigger other workflows.
+  flasher:
+    needs: publish
+    uses: ./.github/workflows/flasher.yml
+    secrets: inherit

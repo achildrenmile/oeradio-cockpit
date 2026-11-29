@@ -1,0 +1,10 @@
+menu "oeradio-cockpit updates"
+
+    config COCKPIT_OTA_URL
+        string "Address of the update manifests"
+        default "https://flash.oeradio.at/ota"
+        help
+            The device reads <address>/stable.json or <address>/beta.json. Forks point this
+            at their own site and use their own key (components/ota/ota_pubkey.pem).
+
+endmenu
