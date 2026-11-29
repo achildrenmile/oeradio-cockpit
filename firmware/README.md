@@ -10,10 +10,12 @@ ESP-IDF-Firmware mit LVGL 9 (siehe [ADR 0004](../docs/adr/0004-esp-idf-lvgl-firm
 >
 > Am TouchDown bestätigt: Bild, Bedienung per Touch, WLAN, Start, Speicherverbrauch, die verschlüsselte
 > MQTT-Verbindung (`wss://`) und die Datenseiten mit echten Daten vom Broker.
-> Updates über WLAN sind dort gegen einen Testserver im LAN geprüft: Update, Ablehnung eines veränderten
+> Updates über WLAN sind dort geprüft: von `0.1.0-beta.1` auf `0.1.0-beta.2` über `flash.oeradio.at`,
+> am Gerät per Touch bestätigt. Gegen einen Testserver im LAN außerdem: Ablehnung eines veränderten
 > Images und eines gefälschten Manifests, Rollback nach einer abstürzenden Version.
-> **Noch nicht geprüft:** Updates über `flash.oeradio.at`, der Web-Flasher im Browser, die Bedienung der
-> Update-Seite am Gerät, Akkuanzeige und Langzeitbetrieb.
+> Der Web-Flasher läuft unter Windows, unter Linux ist er einmal [gescheitert](#flashen).
+> **Noch nicht geprüft:** der Kanal „stabil“ (es gibt noch kein stabiles Release), Akkuanzeige und
+> Langzeitbetrieb.
 
 Stand: alle sieben Seiten des MVP im Erscheinungsbild von oeradio.at (Assets: [`assets/`](../assets/README.md)).
 [Screenshots](../docs/screenshots/README.md). Pins und Quellen: [`docs/hardware.md`](docs/hardware.md).
@@ -169,8 +171,25 @@ python3 sim/screenshots.py /tmp/shots ../docs/screenshots
 
 ## Flashen
 
-Ohne Toolchain geht es im Browser über den [Web-Flasher](https://flash.oeradio.at), sobald ein Release
-veröffentlicht ist. Selbst gebaut:
+Ohne Toolchain geht es im Browser über den [Web-Flasher](https://flash.oeradio.at).
+
+**TouchDown unter Linux:** Chrome meldete „Failed to initialize“, während `esptool` am selben Rechner
+und Gerät funktionierte. Die Ursache ist nicht geklärt. Abhilfe: von einem Windows-Rechner flashen oder
+die vier Dateien `…-touchdown-v<Version>-*.bin` aus dem
+[Release](https://github.com/achildrenmile/oeradio-cockpit/releases) mit `esptool` schreiben. So bleiben
+die Einstellungen erhalten (die Datei ohne Zusatz, ab Adresse 0, überschreibt sie):
+
+```sh
+V=0.1.0-beta.2; F=oeradio-cockpit-touchdown-v$V
+esptool.py --chip esp32 -p /dev/ttyUSB0 -b 230400 write_flash \
+  0x1000 $F-bootloader.bin 0x8000 $F-partition-table.bin \
+  0xf000 $F-ota_data_initial.bin 0x20000 $F-app.bin
+```
+
+Meldet sich der Port mit „Permission denied“, fehlt die Gruppe für serielle Geräte (je nach System
+`uucp` oder `dialout`).
+
+### Selbst gebaut (T-Deck)
 
 1. T-Deck in den Boot-Modus bringen: **Trackball gedrückt halten und USB anstecken.**
 2. Flashen und mitlesen (Port anpassen, unter Linux meist `/dev/ttyACM0`):

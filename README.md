@@ -18,9 +18,10 @@ Build-Prompts unter [`prompts/`](prompts/).
 
 ## Installieren
 
-Ohne Toolchain im Browser: [flash.oeradio.at](https://flash.oeradio.at) (Chrome oder Edge, USB-Kabel),
-sobald das erste Release veröffentlicht ist. Spätere Versionen holt sich das Gerät nach Bestätigung
-selbst über WLAN.
+Ohne Toolchain im Browser: [flash.oeradio.at](https://flash.oeradio.at) (Chrome oder Edge, USB-Kabel).
+Derzeit gibt es nur Beta-Versionen. Spätere Versionen holt sich das Gerät nach Bestätigung selbst über
+WLAN, für Betas muss das auf der Update-Seite eingeschaltet sein. Bekanntes Problem mit dem TouchDown
+unter Linux: [`firmware/README.md`](firmware/README.md#flashen).
 
 ## Komponenten
 
