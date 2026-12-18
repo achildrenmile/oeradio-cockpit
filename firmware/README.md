@@ -130,6 +130,26 @@ Unterschiede zum T-Deck:
 Prüfliste: Bild und Farben, Touch trifft, Assistent bis zur Uhr, alle sieben Seiten, Daten vom Broker,
 30 min ohne Neustart.
 
+## ESP32-S3 ES3C35P (3,5 Zoll)
+
+LCDwiki bzw. Hosyond ES3C35P, 480×320, nur Touch ([ADR 0009](../docs/adr/0009-es3c35p-drittes-board.md)).
+Auf echter Hardware geprüft am 2026-12-17. Gleicher Chip wie der T-Deck, daher wählt ein Overlay das Board:
+
+```sh
+idf.py -B build-es3c35p -DIDF_TARGET=esp32s3 -DSDKCONFIG=build-es3c35p/sdkconfig \
+  -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.es3c35p" build
+idf.py -B build-es3c35p -p /dev/ttyACM0 flash monitor
+```
+
+Die CI baut dasselbe und legt ein einzelnes Image `firmware-es3c35p` ab (Adresse `0x0`).
+
+- Nach dem ersten Flashen über eine andere Firmware einmal **ab- und wieder anstecken**: Der Reset des
+  Displays hängt am Chip-Enable, ein Reset über USB erreicht ihn nicht.
+- Bild steht auf dem Kopf: in `idf.py menuconfig` „Turn the picture by 180 degrees“ setzen.
+- Keine Updates über WLAN. Nicht die Firmware von `flash.oeradio.at` aufspielen: Ein ESP32-S3 bekommt dort
+  die T-Deck-Version.
+- Lautsprecher, Mikrofon, RGB-LED und microSD werden nicht genutzt.
+
 ## Branding
 
 Standard ist das Logo von oeradio.at. Ohne Logo (z. B. für Forks, siehe
@@ -141,7 +161,7 @@ idf.py -B build-generic -DSDKCONFIG=build-generic/sdkconfig \
   -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.generic" build
 ```
 
-Der Simulator nimmt dafür `-DBRANDING=generic`, für das 480×320-Display des TouchDown `-DBOARD=touchdown`
+Der Simulator nimmt dafür `-DBRANDING=generic`, für die 480×320-Displays `-DBOARD=touchdown` bzw. `-DBOARD=es3c35p`
 (dann nur Screenshots, ohne Bedienprüfung).
 
 ## Tests

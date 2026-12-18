@@ -1,7 +1,9 @@
-# One board per chip: esp32s3 is the LilyGO T-Deck, esp32 the ESP32 TouchDown.
+# esp32 is the ESP32 TouchDown. esp32s3 is the LilyGO T-Deck or, set in Kconfig, the ES3C35P.
 idf_build_get_property(target IDF_TARGET)
 if(target STREQUAL "esp32")
     set(sources "touchdown/board_touchdown.c" "board_math.c")
+elseif(CONFIG_COCKPIT_BOARD_ES3C35P)
+    set(sources "es3c35p/board_es3c35p.c" "board_math.c" "board_lvmem.c")
 else()
     set(sources "board.c" "board_display.c" "board_input.c" "board_power.c" "board_math.c"
                 "board_lvmem.c")

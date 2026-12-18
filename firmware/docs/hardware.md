@@ -79,3 +79,34 @@ ESP32-WROOM-32D (ESP32-D0WD), 4 MB Flash, **kein PSRAM**, USB über CP2102.
 ## Flashen
 
 Über die USB-C-Buchse, ohne Tastenkombination (Auto-Reset des CP2102).
+
+# Hardware: ES3C35P
+
+Drittes Board ([ADR 0009](../../docs/adr/0009-es3c35p-drittes-board.md)), auch als „Hosyond ESP32-S3 3.5"“
+verkauft (der Amazon-Titel nennt fälschlich 240×320). Quellen, gelesen am 2026-12-17:
+[jlmeredith/ES3C35P](https://github.com/jlmeredith/ES3C35P) (Pins, Panel, Initialisierung; MIT) und
+[andrewscherpbier/esp32-s3-display](https://github.com/andrewscherpbier/esp32-s3-display) (ESP-IDF-Aufbau).
+**Am 2026-12-17 auf einem Gerät geprüft: Die Firmware läuft. Die Akkumessung ist damit nicht belegt.**
+
+ESP32-S3R8, 16 MB Flash, 8 MB PSRAM (octal), USB direkt am Chip.
+
+## Pins
+
+| Funktion | GPIO |
+|---|---|
+| Display QSPI CS / CLK | 10 / 12 |
+| Display QSPI D0 / D1 / D2 / D3 | 11 / 13 / 14 / 9 |
+| Display-Backlight (PWM, aktiv HIGH) | 41 |
+| Display-Reset | kein GPIO, hängt an `EN` |
+| I²C SDA / SCL (Touch, Audio-Codec) | 38 / 39 |
+| Touch Reset | 48 |
+| Lautsprecherverstärker (aktiv LOW, bleibt aus) | 1 |
+| Akku-ADC | 8 |
+
+## Bausteine
+
+- **Display:** ST77922, 320×480 hochkant, QSPI mit 40 MHz, RGB mit Farbinversion. Der Controller kann
+  Zeilen und Spalten nicht tauschen, LVGL dreht in Software. Fenster auf 4 Pixel ausgerichtet.
+- **Touch:** im Panel integriert (Sitronix), Adresse 0x55, `espressif/esp_lcd_touch_st7123`, abgefragt.
+- **Akku:** Der Teilerfaktor 2 ist eine **Annahme** und nicht belegt. Zeigt die Anzeige Unsinn, hier
+  zuerst nachmessen.

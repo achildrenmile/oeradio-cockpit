@@ -28,9 +28,16 @@
 #define BOARD_NAME "touchdown"
 // Without PSRAM there is no room for a second TLS connection next to MQTT.
 #define PAUSE_MQTT 1
+#define UPDATES 1
+#elif defined(CONFIG_COCKPIT_BOARD_ES3C35P)
+// No releases exist for this board, and the T-Deck image would leave it without a screen.
+#define BOARD_NAME "es3c35p"
+#define PAUSE_MQTT 0
+#define UPDATES 0
 #else
 #define BOARD_NAME "tdeck"
 #define PAUSE_MQTT 0
+#define UPDATES 1
 #endif
 
 #define SECOND_US 1000000LL
@@ -298,7 +305,7 @@ static void ota_task(void *arg)
 {
     // A new firmware is on probation: a restart before this point brings the old one back.
     bool unconfirmed = pending_verification();
-    const bool enabled = strstr(pubkey_start, "BEGIN PUBLIC KEY") != NULL;
+    const bool enabled = UPDATES && strstr(pubkey_start, "BEGIN PUBLIC KEY") != NULL;
     int64_t next_check_us = 0;  // 0 until the network worked once
     while (true) {
         uint32_t requests = 0;

@@ -1,0 +1,20 @@
+menu "oeradio-cockpit board"
+    depends on IDF_TARGET_ESP32S3
+
+    choice COCKPIT_BOARD_S3
+        prompt "ESP32-S3 board"
+        default COCKPIT_BOARD_TDECK
+
+        config COCKPIT_BOARD_TDECK
+            bool "LilyGO T-Deck v1"
+
+        config COCKPIT_BOARD_ES3C35P
+            bool "LCDwiki / Hosyond ES3C35P 3.5 inch"
+    endchoice
+
+    config COCKPIT_ES3C35P_FLIP
+        bool "Turn the picture by 180 degrees"
+        depends on COCKPIT_BOARD_ES3C35P
+        default n
+
+endmenu

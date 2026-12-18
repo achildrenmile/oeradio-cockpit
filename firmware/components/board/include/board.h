@@ -1,4 +1,5 @@
-// Hardware abstraction for the LilyGO T-Deck v1 (esp32s3) and the ESP32 TouchDown (esp32).
+// Hardware abstraction for the LilyGO T-Deck v1 and the ES3C35P (both esp32s3) and the
+// ESP32 TouchDown (esp32).
 #pragma once
 
 #include <stdbool.h>
@@ -8,7 +9,7 @@
 #include "lvgl.h"
 #include "sdkconfig.h"
 
-#ifdef CONFIG_IDF_TARGET_ESP32
+#if defined(CONFIG_IDF_TARGET_ESP32) || defined(CONFIG_COCKPIT_BOARD_ES3C35P)
 #define BOARD_LCD_WIDTH 480
 #define BOARD_LCD_HEIGHT 320
 #else
